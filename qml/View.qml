@@ -3,16 +3,17 @@ import QtQuick.Controls
 
 SwipeView {
     id: view
+
     anchors.fill: parent
     interactive: false
 
     Rectangle {
-        color: "#ff0000"
+        color: "#110000"
     }
     Rectangle {
         color: "#000000"
     }
     Rectangle {
-        color: "#0000ff"
+        color: "#000011"
     }
 }

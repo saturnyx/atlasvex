@@ -4,18 +4,14 @@ import QtQuick.Controls
 Button {
     id: control
 
+    anchors.margins: -1
     leftPadding: 16
     rightPadding: 16
-    anchors.margins: -1
 
-    contentItem: Label {
-        text: control.text
-        color: control.hovered ? Theme.surface1
-             : Theme.textMuted
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
-        topPadding: 5
-        bottomPadding: 5
+    background: Rectangle {
+        border.color: Theme.outline
+        border.width: 1
+        color: control.pressed ? Theme.textMuted : control.hovered ? Theme.text : "transparent"
 
         Behavior on color {
             ColorAnimation {
@@ -23,13 +19,13 @@ Button {
             }
         }
     }
-
-    background: Rectangle {
-        border.width: 1
-        border.color: Theme.outline
-        color: control.pressed ? Theme.textMuted
-             : control.hovered ? Theme.text
-             : "transparent"
+    contentItem: Label {
+        bottomPadding: 5
+        color: control.hovered ? Theme.surface1 : Theme.textMuted
+        horizontalAlignment: Text.AlignHCenter
+        text: control.text
+        topPadding: 5
+        verticalAlignment: Text.AlignVCenter
 
         Behavior on color {
             ColorAnimation {

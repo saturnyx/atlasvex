@@ -4,102 +4,111 @@ import QtQuick.Controls
 Rectangle {
     id: bar
 
-    signal aboutRequested()
-    signal switchRequested()
-    signal pageSelected(int index)
-
     property int currentIndex: -1
 
-    height: 40
+    signal aboutRequested
+    signal pageSelected(int index)
+    signal switchRequested
+
     color: Theme.surface1
+    height: 40
 
     Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.bottomMargin: -1
-        height: 1
+        anchors.left: parent.left
+        anchors.right: parent.right
         color: Theme.outline
+        height: 1
     }
-
     MouseArea {
         anchors.fill: parent
+
         onPressed: Window.window.startSystemMove()
     }
-
     Label {
         anchors.left: parent.left
         anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        text: qsTr("Atlasvex")
-        font.pixelSize: 14
-        font.bold: true
         color: Theme.text
+        font.bold: true
+        font.pixelSize: 14
+        text: qsTr("Atlasvex")
     }
-        IconButton {
-            icon.source: "assets/icons/node-editor.svg"
-            checked: bar.currentIndex === 0
-            onClicked: bar.pageSelected(0)
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: middle.left
-        }
+    IconButton {
+        ToolTip.delay: 600
+        ToolTip.text: "Node Editor"
+        ToolTip.visible: hovered
+        anchors.bottom: parent.bottom
+        anchors.right: middle.left
+        anchors.top: parent.top
+        checked: bar.currentIndex === 0
+        icon.source: "assets/icons/node-editor.svg"
 
-        IconButton {
-            id: middle
-            icon.source: "assets/icons/grid.svg"
-            checked: bar.currentIndex === 1
-            onClicked: bar.pageSelected(1)
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: right.left
-        }
+        onClicked: bar.pageSelected(0)
+    }
+    IconButton {
+        id: middle
 
-        IconButton {
-            id: right
-            icon.name: "preferences-system-symbolic"
-            checked: bar.currentIndex === 2
-            onClicked: bar.pageSelected(2)
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: optionsButton.left
-        }
+        ToolTip.delay: 600
+        ToolTip.text: "Field Plotter"
+        ToolTip.visible: hovered
+        anchors.bottom: parent.bottom
+        anchors.right: right.left
+        anchors.top: parent.top
+        checked: bar.currentIndex === 1
+        icon.source: "assets/icons/grid.svg"
 
+        onClicked: bar.pageSelected(1)
+    }
+    IconButton {
+        id: right
 
-    StyledButton {
+        ToolTip.delay: 600
+        ToolTip.text: "3D Viewport"
+        ToolTip.visible: hovered
+        anchors.bottom: parent.bottom
+        anchors.right: optionsButton.left
+        anchors.top: parent.top
+        checked: bar.currentIndex === 2
+        icon.source: "assets/icons/3d.svg"
+
+        onClicked: bar.pageSelected(2)
+    }
+    IconButton {
         id: optionsButton
 
-        anchors.top: parent.top
+        ToolTip.delay: 600
+        ToolTip.text: "Options Menu"
+        ToolTip.visible: hovered
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        text: qsTr("Options")
+        anchors.top: parent.top
+        icon.source: "assets/icons/options.svg"
 
         onClicked: optionsMenu.popup(optionsButton.x, optionsButton.y + optionsButton.height)
     }
-
     Menu {
         id: optionsMenu
 
         padding: 4
 
         background: Rectangle {
+            border.color: Theme.outline
+            border.width: 1
+            color: Theme.surface1
             implicitWidth: 200
             radius: 6
-            color: Theme.surface1
-            border.width: 1
-            border.color: Theme.outline
         }
-
         delegate: MenuItem {
             id: menuItem
 
             leftPadding: 12
             rightPadding: 12
 
-            contentItem: Label {
-                text: menuItem.text
-                color: menuItem.highlighted ? Theme.text : Theme.textMuted
-                verticalAlignment: Text.AlignVCenter
+            background: Rectangle {
+                color: menuItem.highlighted ? Theme.surface2 : "transparent"
+                radius: 4
 
                 Behavior on color {
                     ColorAnimation {
@@ -107,10 +116,10 @@ Rectangle {
                     }
                 }
             }
-
-            background: Rectangle {
-                radius: 4
-                color: menuItem.highlighted ? Theme.surface2 : "transparent"
+            contentItem: Label {
+                color: menuItem.highlighted ? Theme.text : Theme.textMuted
+                text: menuItem.text
+                verticalAlignment: Text.AlignVCenter
 
                 Behavior on color {
                     ColorAnimation {
@@ -122,17 +131,17 @@ Rectangle {
 
         Action {
             text: qsTr("About")
+
             onTriggered: bar.aboutRequested()
         }
-
-
         Action {
             text: qsTr("Switch")
+
             onTriggered: bar.switchRequested()
         }
-
         Action {
             text: qsTr("Quit")
+
             onTriggered: Qt.quit()
         }
     }

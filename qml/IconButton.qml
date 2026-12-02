@@ -5,36 +5,30 @@ import QtQuick.Controls.impl
 ToolButton {
     id: control
 
-    width: 42
-
-    icon.color: control.hovered ? Theme.surface1
-              : Theme.textMuted
     anchors.margins: -1
-
-
-    contentItem: Item {
-        IconImage {
-            name: control.icon.name
-            source: control.icon.source
-            color: control.icon.color
-            anchors.fill: parent
-            anchors.margins: 6
-            fillMode: IconImage.PreserveAspectFit
-            smooth: true
-        }
-    }
+    icon.color: control.hovered ? Theme.surface1 : Theme.textMuted
+    width: control.height
 
     background: Rectangle {
-        border.width: 1
         border.color: Theme.outline
-        color: control.pressed ? Theme.textMuted
-             : control.hovered ? Theme.text
-             : "transparent"
+        border.width: 1
+        color: control.pressed ? Theme.textMuted : control.hovered ? Theme.text : "transparent"
 
         Behavior on color {
             ColorAnimation {
                 duration: 200
             }
+        }
+    }
+    contentItem: Item {
+        IconImage {
+            anchors.fill: parent
+            anchors.margins: 6
+            color: control.icon.color
+            fillMode: IconImage.PreserveAspectFit
+            name: control.icon.name
+            smooth: true
+            source: control.icon.source
         }
     }
 }
