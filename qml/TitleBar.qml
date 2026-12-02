@@ -5,6 +5,10 @@ Rectangle {
     id: bar
 
     signal aboutRequested()
+    signal switchRequested()
+    signal pageSelected(int index)
+
+    property int currentIndex: -1
 
     height: 40
     color: Theme.surface1
@@ -13,6 +17,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: -1
         height: 1
         color: Theme.outline
     }
@@ -31,6 +36,35 @@ Rectangle {
         font.bold: true
         color: Theme.text
     }
+        IconButton {
+            icon.source: "assets/icons/node-editor.svg"
+            checked: bar.currentIndex === 0
+            onClicked: bar.pageSelected(0)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: middle.left
+        }
+
+        IconButton {
+            id: middle
+            icon.source: "assets/icons/grid.svg"
+            checked: bar.currentIndex === 1
+            onClicked: bar.pageSelected(1)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: right.left
+        }
+
+        IconButton {
+            id: right
+            icon.name: "preferences-system-symbolic"
+            checked: bar.currentIndex === 2
+            onClicked: bar.pageSelected(2)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: optionsButton.left
+        }
+
 
     StyledButton {
         id: optionsButton
@@ -89,6 +123,12 @@ Rectangle {
         Action {
             text: qsTr("About")
             onTriggered: bar.aboutRequested()
+        }
+
+
+        Action {
+            text: qsTr("Switch")
+            onTriggered: bar.switchRequested()
         }
 
         Action {

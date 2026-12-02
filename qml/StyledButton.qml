@@ -6,6 +6,7 @@ Button {
 
     leftPadding: 16
     rightPadding: 16
+    anchors.margins: -1
 
     contentItem: Label {
         text: control.text
