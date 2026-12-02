@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/atlasvex">
+        <file>Main.qml</file>
+        <file>qmldir</file>
+        <file>AboutDialog.qml</file>
+        <file>StatusBar.qml</file>
+        <file>StyledButton.qml</file>
+        <file>Theme.qml</file>
+        <file>TitleBar.qml</file>
+    </qresource>
+</RCC>

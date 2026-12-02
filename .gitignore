@@ -3,25 +3,6 @@
 **/*.rs.bk
 *.pdb
 
-# ---------- Python ----------
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-*.egg-info/
-.eggs/
-build/
-dist/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.ipynb_checkpoints/
-typings/
-
 # ---------- Environment / secrets ----------
 .env
 .env.*
