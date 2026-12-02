@@ -4,6 +4,8 @@ import QtQuick.Controls
 Rectangle {
     id: bar
 
+    signal aboutRequested()
+
     height: 40
     color: Theme.surface1
 
@@ -30,42 +32,13 @@ Rectangle {
         color: Theme.text
     }
 
-    ToolButton {
+    StyledButton {
         id: optionsButton
 
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        leftPadding: 16
-        rightPadding: 16
         text: qsTr("Options")
-
-        contentItem: Label {
-            text: optionsButton.text
-            color: optionsButton.pressed ? Theme.surface1
-                 : optionsButton.hovered ? Theme.text
-                 : Theme.textMuted
-            verticalAlignment: Text.AlignVCenter
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: 200
-                }
-            }
-        }
-
-        background: Rectangle {
-            radius: 0
-            border.width: 1
-            border.color: Theme.outline
-            color: optionsButton.pressed ? Theme.text : "transparent"
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: 200
-                }
-            }
-        }
 
         onClicked: optionsMenu.popup(optionsButton.x, optionsButton.y + optionsButton.height)
     }
@@ -111,6 +84,11 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        Action {
+            text: qsTr("About")
+            onTriggered: bar.aboutRequested()
         }
 
         Action {

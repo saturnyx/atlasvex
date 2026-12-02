@@ -11,7 +11,13 @@ ApplicationWindow {
     color: Theme.bg
     flags: Qt.Window | Qt.FramelessWindowHint
 
-    header: TitleBar {}
+    header: TitleBar {
+        onAboutRequested: aboutDialog.open()
+    }
 
     footer: StatusBar {}
+
+    AboutDialog {
+        id: aboutDialog
+    }
 }
