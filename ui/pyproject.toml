@@ -2,12 +2,15 @@
 name = "ui"
 version = "0.1.0"
 description = "Atlasvex UI"
-readme = "README.md"
+readme = "../README.md"
 authors = [
     { name = "Harshal", email = "saturnyx@disroot.org" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pyside6>=6.12.0",
+    "setuptools>=84.2.1",
+]
 
 [project.scripts]
 ui = "src:run"
@@ -19,3 +22,9 @@ module-root = ""
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.basedpyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
