@@ -4,8 +4,8 @@
         <file>qmldir</file>
         <file>AboutDialog.qml</file>
         <file>StatusBar.qml</file>
-        <file>StyledButton.qml</file>
-        <file>IconButton.qml</file>
+        <file>components/TextButton.qml</file>
+        <file>components/IconButton.qml</file>
         <file>Theme.qml</file>
         <file>TitleBar.qml</file>
         <file>View.qml</file>

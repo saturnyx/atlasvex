@@ -48,7 +48,7 @@ Rectangle {
         anchors.leftMargin: 12
         anchors.top: parent.top
         checked: bar.currentIndex === 0
-        icon.source: "assets/icons/brain.svg"
+        icon.source: Qt.resolvedUrl("assets/icons/brain.svg")
 
         onClicked: bar.pageSelected(0)
     }
@@ -63,7 +63,7 @@ Rectangle {
         anchors.left: brain_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 1
-        icon.source: "assets/icons/node-editor.svg"
+        icon.source: Qt.resolvedUrl("assets/icons/node-editor.svg")
 
         onClicked: bar.pageSelected(1)
     }
@@ -78,11 +78,11 @@ Rectangle {
         anchors.left: node_editor_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 2
-        icon.source: "assets/icons/field.svg"
+        icon.source: Qt.resolvedUrl("assets/icons/field.svg")
 
         onClicked: bar.pageSelected(2)
     }
-    StyledButton {
+    TextButton {
         id: optionsButton
 
         ToolTip.delay: 600

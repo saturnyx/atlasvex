@@ -55,7 +55,7 @@ Dialog {
             to: 0
         }
     }
-    footer: StyledButton {
+    footer: TextButton {
         anchors.horizontalCenter: parent.horizontalCenter
         text: qsTr("Close")
 
