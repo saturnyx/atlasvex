@@ -9,9 +9,9 @@
         <file>Theme.qml</file>
         <file>TitleBar.qml</file>
         <file>View.qml</file>
-        <file>assets/icons/node-editor.svg</file>
-        <file>assets/fonts/manrope/Manrope-VariableFont_wght.ttf</file>
-        <file>assets/icons/field.svg</file>
-        <file>assets/icons/brain.svg</file>
+        <file alias="assets/icons/node-editor.svg">../assets/icons/node-editor.svg</file>
+        <file alias="assets/icons/field.svg">../assets/icons/field.svg</file>
+        <file alias="assets/icons/brain.svg">../assets/icons/brain.svg</file>
+        <file alias="assets/fonts/manrope/Manrope-VariableFont_wght.ttf">../assets/fonts/manrope/Manrope-VariableFont_wght.ttf</file>
     </qresource>
 </RCC>
