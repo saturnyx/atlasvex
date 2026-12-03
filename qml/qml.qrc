@@ -6,12 +6,17 @@
         <file>StatusBar.qml</file>
         <file>components/TextButton.qml</file>
         <file>components/IconButton.qml</file>
+        <file>components/Pin.qml</file>
+        <file>panels/brain.qml</file>
         <file>Theme.qml</file>
         <file>TitleBar.qml</file>
         <file>View.qml</file>
         <file alias="assets/icons/node-editor.svg">../assets/icons/node-editor.svg</file>
         <file alias="assets/icons/field.svg">../assets/icons/field.svg</file>
         <file alias="assets/icons/brain.svg">../assets/icons/brain.svg</file>
+        <file alias="assets/illustrations/brain.png">../assets/illustrations/brain.png</file>
+        <file alias="assets/illustrations/pin.png">../assets/illustrations/pin.png</file>
+        <file alias="assets/illustrations/pin-pressed.png">../assets/illustrations/pin-pressed.png</file>
         <file alias="assets/fonts/manrope/Manrope-VariableFont_wght.ttf">../assets/fonts/manrope/Manrope-VariableFont_wght.ttf</file>
     </qresource>
 </RCC>
