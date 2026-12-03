@@ -37,33 +37,33 @@ Rectangle {
         text: qsTr("Atlasvex")
     }
     IconButton {
-        id: brain_panel_button
+        id: node_editor_panel_button
 
         ToolTip.delay: 600
+        ToolTip.text: "Node Editor"
         ToolTip.timeout: 3000
-        ToolTip.text: "Brain"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
         anchors.left: title.right
         anchors.leftMargin: 12
         anchors.top: parent.top
         checked: bar.currentIndex === 0
-        icon.source: Qt.resolvedUrl("assets/icons/brain.svg")
+        icon.source: Qt.resolvedUrl("assets/icons/node-editor.svg")
 
         onClicked: bar.pageSelected(0)
     }
     IconButton {
-        id: node_editor_panel_button
+        id: brain_panel_button
 
         ToolTip.delay: 600
+        ToolTip.text: "Brain View"
         ToolTip.timeout: 3000
-        ToolTip.text: "Node Editor"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: brain_panel_button.right
+        anchors.left: node_editor_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 1
-        icon.source: Qt.resolvedUrl("assets/icons/node-editor.svg")
+        icon.source: Qt.resolvedUrl("assets/icons/brain.svg")
 
         onClicked: bar.pageSelected(1)
     }
@@ -71,11 +71,11 @@ Rectangle {
         id: field_panel_button
 
         ToolTip.delay: 600
+        ToolTip.text: "Field View"
         ToolTip.timeout: 3000
-        ToolTip.text: "Field"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: node_editor_panel_button.right
+        anchors.left: brain_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 2
         icon.source: Qt.resolvedUrl("assets/icons/field.svg")
@@ -86,8 +86,8 @@ Rectangle {
         id: optionsButton
 
         ToolTip.delay: 600
-        ToolTip.timeout: 3000
         ToolTip.text: "Options Menu"
+        ToolTip.timeout: 3000
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
         anchors.right: parent.right
