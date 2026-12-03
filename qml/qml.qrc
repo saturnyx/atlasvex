@@ -13,6 +13,5 @@
         <file>assets/fonts/manrope/Manrope-VariableFont_wght.ttf</file>
         <file>assets/icons/grid.svg</file>
         <file>assets/icons/3d.svg</file>
-        <file>assets/icons/options.svg</file>
     </qresource>
 </RCC>

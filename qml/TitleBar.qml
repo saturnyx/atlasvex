@@ -8,7 +8,6 @@ Rectangle {
 
     signal aboutRequested
     signal pageSelected(int index)
-    signal switchRequested
 
     color: Theme.surface1
     height: 40
@@ -40,7 +39,6 @@ Rectangle {
     IconButton {
         id: node_editor_button
 
-        ToolTip.delay: 600
         ToolTip.text: "Node Editor"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -55,7 +53,6 @@ Rectangle {
     IconButton {
         id: field_plotter_button
 
-        ToolTip.delay: 600
         ToolTip.text: "Field Plotter"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -67,9 +64,8 @@ Rectangle {
         onClicked: bar.pageSelected(1)
     }
     IconButton {
-        id: right
+        id: viewport_button
 
-        ToolTip.delay: 600
         ToolTip.text: "3D Viewport"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -83,7 +79,6 @@ Rectangle {
     StyledButton {
         id: optionsButton
 
-        ToolTip.delay: 600
         ToolTip.text: "Options Menu"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -138,11 +133,6 @@ Rectangle {
             text: qsTr("About")
 
             onTriggered: bar.aboutRequested()
-        }
-        Action {
-            text: qsTr("Switch")
-
-            onTriggered: bar.switchRequested()
         }
         Action {
             text: qsTr("Quit")

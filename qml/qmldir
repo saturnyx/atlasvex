@@ -1,3 +1,7 @@
 AboutDialog 1.0 AboutDialog.qml
 IconButton 1.0 IconButton.qml
+StatusBar 1.0 StatusBar.qml
+StyledButton 1.0 StyledButton.qml
+TitleBar 1.0 TitleBar.qml
+View 1.0 View.qml
 singleton Theme 1.0 Theme.qml

@@ -22,7 +22,6 @@ ApplicationWindow {
 
         onAboutRequested: aboutDialog.open()
         onPageSelected: index => view.currentIndex = index
-        onSwitchRequested: view.currentIndex = (view.currentIndex + 1) % view.count
     }
 
     Component.onCompleted: {
