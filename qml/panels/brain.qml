@@ -35,14 +35,15 @@ Rectangle {
         const idx = checkedPinIndexes();
         const entries = [];
         // Pin numbering: bottom pins are 1-10, top pins continue at 11-21.
-        for (const i of idx.top) {
-            entries.push({
-                number: i + 11
-            });
-        }
+        // Bottom is pushed first so the list reads in ascending port order.
         for (const i of idx.bottom) {
             entries.push({
                 number: i + 1
+            });
+        }
+        for (const i of idx.top) {
+            entries.push({
+                number: i + 11
             });
         }
         checkedEntries = entries;
@@ -78,36 +79,45 @@ Rectangle {
         color: "transparent"
         width: parent.width * 0.3
 
-        Column {
-            id: selectedList
+        // Scrollable without a scrollbar: drag, wheel and touch all work
+        // through the Flickable; clip keeps cards inside while scrolling.
+        Flickable {
+            id: sidebarScroll
 
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.fill: parent
             anchors.margins: 12
-            anchors.top: parent.top
-            spacing: 8
-            width: sidebar.width - 24
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            contentHeight: selectedList.height
+            flickDeceleration: 3000
 
-            Label {
-                color: Theme.text
-                font.bold: true
-                text: qsTr("Selected Ports")
-            }
+            Column {
+                id: selectedList
 
-            Label {
-                color: Theme.textMuted
-                text: qsTr("None")
-                visible: panel.checkedEntries.length === 0
-            }
+                spacing: 8
+                width: sidebarScroll.width
 
-            Repeater {
-                model: panel.checkedEntries
+                Label {
+                    color: Theme.text
+                    font.bold: true
+                    text: qsTr("Selected Ports")
+                }
 
-                delegate: SideCard {
-                    required property var modelData
+                Label {
+                    color: Theme.textMuted
+                    text: qsTr("None")
+                    visible: panel.checkedEntries.length === 0
+                }
 
-                    icon: "qrc:/atlasvex/assets/illustrations/pin-pressed.png"
-                    text: qsTr("Port") + " " + modelData.number
+                Repeater {
+                    model: panel.checkedEntries
+
+                    delegate: SideCard {
+                        required property var modelData
+
+                        icon: "qrc:/atlasvex/assets/illustrations/pin-pressed.png"
+                        text: qsTr("Port") + " " + modelData.number
+                    }
                 }
             }
         }
