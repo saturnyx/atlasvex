@@ -24,26 +24,30 @@ ApplicationWindow {
         onPageSelected: index => view.currentIndex = index
     }
 
-    Component.onCompleted: {
-        // Restyle the shared default ToolTip used by all attached ToolTip.* usage
-        const tip = ToolTip.toolTip;
-        tip.delay = 600;
-        tip.timeout = 3000;
-        tip.padding = 4;
-        tip.background.color = Theme.surface1;
-        tip.background.border.width = 1;
-        tip.background.border.color = Theme.outline;
-        tip.background.radius = 6;
-        tip.contentItem.color = Theme.text;
-        tip.contentItem.font.pixelSize = 12;
-        tip.contentItem.leftPadding = 6;
-        tip.contentItem.rightPadding = 6;
-    }
-
     FontLoader {
         id: manrope
 
         source: "qrc:/atlasvex/assets/fonts/manrope/Manrope-VariableFont_wght.ttf"
+    }
+    // ToolTip attached properties cannot attach to a Window, only to an Item,
+    // so the shared tooltip's appearance is restyled from this Item. Timing is
+    // not set here: the attached show path ignores the shared tooltip's
+    // delay/timeout, so each control sets ToolTip.delay/timeout itself.
+    Item {
+        Component.onCompleted: {
+            const tip = ToolTip.toolTip;
+            tip.padding = 4;
+            // qmllint disable missing-property
+            tip.background.color = Theme.surface1;
+            tip.background.border.width = 1;
+            tip.background.border.color = Theme.outline;
+            tip.background.radius = 6;
+            tip.contentItem.color = Theme.text;
+            tip.contentItem.font.pixelSize = 12;
+            tip.contentItem.leftPadding = 6;
+            tip.contentItem.rightPadding = 6;
+            // qmllint enable missing-property
+        }
     }
     View {
         id: view

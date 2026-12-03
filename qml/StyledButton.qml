@@ -22,9 +22,9 @@ Button {
     contentItem: Label {
         bottomPadding: 5
         color: control.hovered ? Theme.surface1 : Theme.textMuted
+        font.weight: 600
         horizontalAlignment: Text.AlignHCenter
         text: control.text
-        font.weight: 600
         topPadding: 5
         verticalAlignment: Text.AlignVCenter
 

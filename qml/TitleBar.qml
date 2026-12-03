@@ -39,6 +39,8 @@ Rectangle {
     IconButton {
         id: node_editor_button
 
+        ToolTip.delay: 600
+        ToolTip.timeout: 3000
         ToolTip.text: "Node Editor"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -53,6 +55,8 @@ Rectangle {
     IconButton {
         id: field_plotter_button
 
+        ToolTip.delay: 600
+        ToolTip.timeout: 3000
         ToolTip.text: "Field Plotter"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -66,6 +70,8 @@ Rectangle {
     IconButton {
         id: viewport_button
 
+        ToolTip.delay: 600
+        ToolTip.timeout: 3000
         ToolTip.text: "3D Viewport"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
@@ -79,6 +85,8 @@ Rectangle {
     StyledButton {
         id: optionsButton
 
+        ToolTip.delay: 600
+        ToolTip.timeout: 3000
         ToolTip.text: "Options Menu"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
