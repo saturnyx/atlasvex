@@ -37,48 +37,48 @@ Rectangle {
         text: qsTr("Atlasvex")
     }
     IconButton {
-        id: node_editor_button
+        id: brain_panel_button
 
         ToolTip.delay: 600
         ToolTip.timeout: 3000
-        ToolTip.text: "Node Editor"
+        ToolTip.text: "Brain"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
         anchors.left: title.right
         anchors.leftMargin: 12
         anchors.top: parent.top
         checked: bar.currentIndex === 0
-        icon.source: "assets/icons/node-editor.svg"
+        icon.source: "assets/icons/brain.svg"
 
         onClicked: bar.pageSelected(0)
     }
     IconButton {
-        id: field_plotter_button
+        id: node_editor_panel_button
 
         ToolTip.delay: 600
         ToolTip.timeout: 3000
-        ToolTip.text: "Field Plotter"
+        ToolTip.text: "Node Editor"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: node_editor_button.right
+        anchors.left: brain_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 1
-        icon.source: "assets/icons/grid.svg"
+        icon.source: "assets/icons/node-editor.svg"
 
         onClicked: bar.pageSelected(1)
     }
     IconButton {
-        id: viewport_button
+        id: field_panel_button
 
         ToolTip.delay: 600
         ToolTip.timeout: 3000
-        ToolTip.text: "3D Viewport"
+        ToolTip.text: "Field"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: field_plotter_button.right
+        anchors.left: node_editor_panel_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 2
-        icon.source: "assets/icons/3d.svg"
+        icon.source: "assets/icons/field.svg"
 
         onClicked: bar.pageSelected(2)
     }

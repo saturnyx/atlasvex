@@ -11,7 +11,7 @@
         <file>View.qml</file>
         <file>assets/icons/node-editor.svg</file>
         <file>assets/fonts/manrope/Manrope-VariableFont_wght.ttf</file>
-        <file>assets/icons/grid.svg</file>
-        <file>assets/icons/3d.svg</file>
+        <file>assets/icons/field.svg</file>
+        <file>assets/icons/brain.svg</file>
     </qresource>
 </RCC>

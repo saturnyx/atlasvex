@@ -20,7 +20,7 @@ ToolButton {
     contentItem: Item {
         IconImage {
             anchors.fill: parent
-            anchors.margins: 7
+            anchors.margins: 6
             color: control.icon.color
             fillMode: IconImage.PreserveAspectFit
             name: control.icon.name
