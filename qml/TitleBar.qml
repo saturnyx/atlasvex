@@ -29,11 +29,11 @@ Rectangle {
         id: title
 
         anchors.left: parent.left
-        anchors.leftMargin: 12
+        anchors.leftMargin: 18
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.text
         font.bold: true
-        font.pixelSize: 14
+        font.pixelSize: 16
         text: qsTr("Atlasvex")
     }
     IconButton {
