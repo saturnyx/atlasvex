@@ -24,6 +24,7 @@ Button {
         color: control.hovered ? Theme.surface1 : Theme.textMuted
         horizontalAlignment: Text.AlignHCenter
         text: control.text
+        font.weight: 600
         topPadding: 5
         verticalAlignment: Text.AlignVCenter
 

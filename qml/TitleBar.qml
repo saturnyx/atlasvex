@@ -27,6 +27,8 @@ Rectangle {
         onPressed: Window.window.startSystemMove()
     }
     Label {
+        id: title
+
         anchors.left: parent.left
         anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
@@ -36,11 +38,14 @@ Rectangle {
         text: qsTr("Atlasvex")
     }
     IconButton {
+        id: node_editor_button
+
         ToolTip.delay: 600
         ToolTip.text: "Node Editor"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.right: middle.left
+        anchors.left: title.right
+        anchors.leftMargin: 12
         anchors.top: parent.top
         checked: bar.currentIndex === 0
         icon.source: "assets/icons/node-editor.svg"
@@ -48,13 +53,13 @@ Rectangle {
         onClicked: bar.pageSelected(0)
     }
     IconButton {
-        id: middle
+        id: field_plotter_button
 
         ToolTip.delay: 600
         ToolTip.text: "Field Plotter"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.right: right.left
+        anchors.left: node_editor_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 1
         icon.source: "assets/icons/grid.svg"
@@ -68,14 +73,14 @@ Rectangle {
         ToolTip.text: "3D Viewport"
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.right: optionsButton.left
+        anchors.left: field_plotter_button.right
         anchors.top: parent.top
         checked: bar.currentIndex === 2
         icon.source: "assets/icons/3d.svg"
 
         onClicked: bar.pageSelected(2)
     }
-    IconButton {
+    StyledButton {
         id: optionsButton
 
         ToolTip.delay: 600
@@ -84,7 +89,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.top: parent.top
-        icon.source: "assets/icons/options.svg"
+        text: qsTr("Options")
 
         onClicked: optionsMenu.popup(optionsButton.x, optionsButton.y + optionsButton.height)
     }
