@@ -2,10 +2,10 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property color bg: "#1e1f22"
-    readonly property color outline: "#3c3d44"
-    readonly property color surface1: "#17181b"
+    readonly property color bg: "#101013"
+    readonly property color outline: "#27272b"
+    readonly property color surface1: "#1a1a1e"
     readonly property color surface2: "#2f3036"
-    readonly property color text: "#e6e6e6"
-    readonly property color textMuted: "#9a9a9a"
+    readonly property color text: "#fafaf4"
+    readonly property color textMuted: "#a1a1aa"
 }
