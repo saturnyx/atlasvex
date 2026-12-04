@@ -1,4 +1,5 @@
 mod devices;
+mod display;
 mod sim;
 mod sim_engine;
 
@@ -12,9 +13,8 @@ fn main() -> std::io::Result<()> {
     // Theme singleton and sibling components resolve from the resource
     // filesystem without extracting anything to disk.
     let code = {
-        // The sim engine publishes device readings on its own thread. It
-        // only touches the shared port config, never Qt, so it can run
-        // beside the UI event loop.
+        // Both engine threads only touch shared plain data, never Qt, so
+        // they can run beside the UI event loop.
         std::thread::Builder::new()
             .name("simengine".to_owned())
             .spawn(|| {
@@ -22,10 +22,18 @@ fn main() -> std::io::Result<()> {
                     eprintln!("sim engine stopped: {error:#}");
                 }
             })?;
+        std::thread::Builder::new()
+            .name("displayengine".to_owned())
+            .spawn(|| {
+                if let Err(error) = display::run() {
+                    eprintln!("display engine stopped: {error:#}");
+                }
+            })?;
 
         let mut app = QApp::new();
         app.application_name("Atlasvex")
             .register::<SimEngine>()
+            .register::<display::DisplayEngine>()
             .load_qml_from_file("qrc:/atlasvex/Main.qml")
             .run()
     };

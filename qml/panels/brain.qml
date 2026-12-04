@@ -321,6 +321,16 @@ Rectangle {
                 }
             }
         }
+
+        // Floating V5 display screen: a sibling of the pixel-art scene
+        // above, so it never inherits the scene's 96x64 layer texture or
+        // its integer zoom. Its position constants are in brain-canvas
+        // coordinates, resolved against the zoomed scene; see
+        // DisplayOverlay.qml.
+        DisplayOverlay {
+            brainCenter: Qt.point(scene.x + scene.width / 2, scene.y + scene.height / 2)
+            brainZoom: view.zoom
+        }
     }
 
     // Sidebar building block: a card with a small icon above a label, so new

@@ -6,6 +6,7 @@
         <file>StatusBar.qml</file>
         <file>components/TextButton.qml</file>
         <file>components/IconButton.qml</file>
+        <file>components/DisplayOverlay.qml</file>
         <file>components/Pin.qml</file>
         <file>panels/brain.qml</file>
         <file>Theme.qml</file>
