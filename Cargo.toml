@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.105"
 qtbridge = "0.4.1"
+roboscope-ipc = {path="../anchor/ipc"}
 
 [build-dependencies]
 cxx-qt-build = "0.10"

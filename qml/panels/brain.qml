@@ -3,50 +3,64 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
 import ".."
+import atlasvex
 
 Rectangle {
     id: panel
 
-    // Entries for the side list: { side, number } of every checked pin.
+    // Entries for the side list: { number } of every checked pin.
     // Recomputed on model changes; bindings cannot track ListModel reads,
     // so this is updated imperatively via the Connections below.
     property var checkedEntries: []
 
-    // Indexes of checked pins per side: "top" are indexes into the
-    // right-side-up list, "bottom" into the upside-down list.
-    function checkedPinIndexes() {
-        const top = [];
-        const bottom = [];
-        for (let i = 0; i < uprightPins.count; ++i) {
-            if (uprightPins.get(i).checked)
-                top.push(i);
-        }
+    // Selected device per port number, as an index into SimEngine's device
+    // list. Written through setPortDevice(); read when cards are created.
+    property var portDevices: ({})
+
+    // Dropdown options for the device selection.
+    readonly property var deviceNames: SimEngine.deviceNames()
+
+    // Rebuilds checkedEntries from the pin models: top pins (upside-down
+    // list) are numbered 1-10, bottom pins (right-side-up list) continue at
+    // 11-21. Top is pushed first so the list reads in ascending port order.
+    function updateCheckedEntries() {
+        const entries = [];
         for (let i = 0; i < flippedPins.count; ++i) {
             if (flippedPins.get(i).checked)
-                bottom.push(i);
+                entries.push({
+                    number: i + 1
+                });
         }
-        return {
-            top: top,
-            bottom: bottom
-        };
-    }
-
-    function updateCheckedEntries() {
-        const idx = checkedPinIndexes();
-        const entries = [];
-        // Pin numbering: bottom pins are 1-10, top pins continue at 11-21.
-        // Bottom is pushed first so the list reads in ascending port order.
-        for (const i of idx.bottom) {
-            entries.push({
-                number: i + 1
-            });
-        }
-        for (const i of idx.top) {
-            entries.push({
-                number: i + 11
-            });
+        for (let i = 0; i < uprightPins.count; ++i) {
+            if (uprightPins.get(i).checked)
+                entries.push({
+                    number: i + 11
+                });
         }
         checkedEntries = entries;
+        syncSimEngine();
+    }
+
+    // Changes a port's selected device and republishes the configuration.
+    // Deliberately does not rebuild checkedEntries: a model reassignment
+    // would recreate the cards and tear down the open dropdown.
+    function setPortDevice(port, index) {
+        portDevices[port] = index;
+        syncSimEngine();
+    }
+
+    // Publishes the full port-to-device mapping to the sim engine as
+    // parallel arrays of checked port numbers and device indexes.
+    function syncSimEngine() {
+        const ports = [];
+        const devices = [];
+        for (const entry of checkedEntries) {
+            if (!(entry.number in portDevices))
+                portDevices[entry.number] = 0;
+            ports.push(entry.number);
+            devices.push(portDevices[entry.number]);
+        }
+        SimEngine.setPorts(ports, devices);
     }
 
     Component.onCompleted: updateCheckedEntries()
@@ -116,6 +130,7 @@ Rectangle {
                         required property var modelData
 
                         icon: "qrc:/atlasvex/assets/illustrations/pin-pressed.png"
+                        port: modelData.number
                         text: qsTr("Port") + " " + modelData.number
                     }
                 }
@@ -314,6 +329,7 @@ Rectangle {
         id: card
 
         property alias icon: cardIcon.source
+        property int port
         property alias text: cardLabel.text
 
         border.color: Theme.outline
@@ -350,6 +366,89 @@ Rectangle {
                 font.pixelSize: 14
                 width: parent.width
             }
+
+            DeviceSelect {
+                width: parent.width
+
+                currentIndex: panel.portDevices[card.port] ?? 0
+                model: panel.deviceNames
+
+                onActivated: index => panel.setPortDevice(card.port, index)
+            }
+        }
+    }
+
+    // Themed dropdown for picking the device type of a port.
+    component DeviceSelect: ComboBox {
+        id: select
+
+        bottomPadding: 6
+        leftPadding: 10
+        rightPadding: 26
+        topPadding: 6
+
+        background: Rectangle {
+            border.color: Theme.outline
+            border.width: 1
+            color: select.hovered ? Theme.surface2 : Theme.surface1
+            radius: 6
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
+                }
+            }
+        }
+        contentItem: Label {
+            color: Theme.text
+            elide: Label.ElideRight
+            text: select.displayText
+            verticalAlignment: Text.AlignVCenter
+        }
+        delegate: ItemDelegate {
+            id: item
+
+            required property int index
+            required property string modelData
+
+            background: Rectangle {
+                color: item.highlighted ? Theme.surface2 : "transparent"
+                radius: 4
+            }
+            contentItem: Label {
+                color: item.highlighted ? Theme.text : Theme.textMuted
+                text: item.modelData
+                verticalAlignment: Text.AlignVCenter
+            }
+            highlighted: select.highlightedIndex === index
+            leftPadding: 6
+            rightPadding: 6
+            width: select.width - 16
+        }
+        indicator: Label {
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.textMuted
+            text: "\u25BE"
+        }
+        popup: Popup {
+            background: Rectangle {
+                border.color: Theme.outline
+                border.width: 1
+                color: Theme.surface1
+                radius: 6
+            }
+            contentItem: ListView {
+                clip: true
+                implicitHeight: contentHeight
+                model: select.popup.visible ? select.delegateModel : null
+                currentIndex: select.highlightedIndex
+            }
+            implicitHeight: contentItem.implicitHeight + 8
+            padding: 4
+            width: select.width
+            y: select.height + 4
         }
     }
 
