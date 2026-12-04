@@ -1,8 +1,10 @@
 AboutDialog 1.0 AboutDialog.qml
-BrainPanel 1.0 panels/brain.qml
+BrainPanel 1.0 panels/Brain.qml
 DisplayOverlay 1.0 components/DisplayOverlay.qml
+Dropdown 1.0 components/Dropdown.qml
 IconButton 1.0 components/IconButton.qml
 Pin 1.0 components/Pin.qml
+PopupMenu 1.0 components/PopupMenu.qml
 StatusBar 1.0 StatusBar.qml
 TextButton 1.0 components/TextButton.qml
 TitleBar 1.0 TitleBar.qml

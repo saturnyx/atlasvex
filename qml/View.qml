@@ -10,10 +10,8 @@ SwipeView {
     Rectangle {
         color: "#000000"
     }
-
     BrainPanel {
     }
-
     Rectangle {
         color: "#000011"
     }

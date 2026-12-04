@@ -3,8 +3,6 @@ import QtQuick
 Image {
     id: pin
 
-    // State is owned by the caller (typically the ListModel behind a
-    // Repeater delegate); Pin only reports user toggles.
     property bool checked: false
     property bool flipped: false
 
@@ -13,7 +11,7 @@ Image {
     mipmap: false
     smooth: false
     source: checked ? "qrc:/atlasvex/assets/illustrations/pin-pressed.png" : "qrc:/atlasvex/assets/illustrations/pin.png"
-    sourceSize: Qt.size(5, 5)
+    sourceSize: Qt.size(10, 10)
 
     // Vertical mirror about the item's center; the bounding rect is
     // unchanged, so the pixel-grid alignment is preserved.

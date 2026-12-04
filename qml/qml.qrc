@@ -7,8 +7,10 @@
         <file>components/TextButton.qml</file>
         <file>components/IconButton.qml</file>
         <file>components/DisplayOverlay.qml</file>
+        <file>components/Dropdown.qml</file>
         <file>components/Pin.qml</file>
-        <file>panels/brain.qml</file>
+        <file>components/PopupMenu.qml</file>
+        <file>panels/Brain.qml</file>
         <file>Theme.qml</file>
         <file>TitleBar.qml</file>
         <file>View.qml</file>

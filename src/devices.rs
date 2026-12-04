@@ -9,7 +9,6 @@ pub enum Devices {
 }
 
 impl Devices {
-    /// Every device the UI offers in the port dropdown, in display order.
     pub const ALL: &'static [Devices] = &[Self::DistanceSensor];
 
     pub fn name(&self) -> &str {

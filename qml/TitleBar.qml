@@ -96,46 +96,8 @@ Rectangle {
 
         onClicked: optionsMenu.popup(optionsButton.x, optionsButton.y + optionsButton.height)
     }
-    Menu {
+    PopupMenu {
         id: optionsMenu
-
-        padding: 4
-
-        background: Rectangle {
-            border.color: Theme.outline
-            border.width: 1
-            color: Theme.surface1
-            implicitWidth: 200
-            radius: 6
-        }
-        delegate: MenuItem {
-            id: menuItem
-
-            leftPadding: 12
-            rightPadding: 12
-
-            background: Rectangle {
-                color: menuItem.highlighted ? Theme.surface2 : "transparent"
-                radius: 4
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 200
-                    }
-                }
-            }
-            contentItem: Label {
-                color: menuItem.highlighted ? Theme.text : Theme.textMuted
-                text: menuItem.text
-                verticalAlignment: Text.AlignVCenter
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 200
-                    }
-                }
-            }
-        }
 
         Action {
             text: qsTr("About")

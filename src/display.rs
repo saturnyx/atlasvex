@@ -10,7 +10,7 @@ use qtbridge::qobject;
 use roboscope_ipc::{
     Config, SimServices,
     display::{
-        DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_UPDATE_PERIOD, DisplayFrame, DisplayInput,
+        DISPLAY_HEIGHT, DISPLAY_UPDATE_PERIOD, DISPLAY_WIDTH, DisplayFrame, DisplayInput,
         DisplayInputKind,
     },
 };
@@ -32,9 +32,6 @@ fn frame_path() -> std::path::PathBuf {
     std::env::temp_dir().join("atlasvex-display.bmp")
 }
 
-/// Encodes a frame as a 32bpp top-down BMP and swaps it into place
-/// atomically (write to a temp name, then rename) so readers never see a
-/// torn file.
 fn write_bmp(frame: &DisplayFrame) -> std::io::Result<()> {
     let row_size = DISPLAY_WIDTH as usize * 4;
     let pixel_size = row_size * DISPLAY_HEIGHT as usize;
@@ -47,7 +44,6 @@ fn write_bmp(frame: &DisplayFrame) -> std::io::Result<()> {
     bmp.extend_from_slice(&BMP_HEADER_SIZE.to_le_bytes());
     bmp.extend_from_slice(&40u32.to_le_bytes());
     bmp.extend_from_slice(&(DISPLAY_WIDTH as i32).to_le_bytes());
-    // Negative height: rows are stored top-down, no vertical flip needed.
     bmp.extend_from_slice(&(-(DISPLAY_HEIGHT as i32)).to_le_bytes());
     bmp.extend_from_slice(&1u16.to_le_bytes());
     bmp.extend_from_slice(&32u16.to_le_bytes());
@@ -55,7 +51,6 @@ fn write_bmp(frame: &DisplayFrame) -> std::io::Result<()> {
     bmp.extend_from_slice(&(pixel_size as u32).to_le_bytes());
     bmp.extend_from_slice(&[0; 16]);
 
-    // Frame pixels are 0x00RRGGBB; BMP wants B,G,R,X per pixel.
     for pixel in &frame.buffer {
         bmp.push((pixel & 0xFF) as u8);
         bmp.push(((pixel >> 8) & 0xFF) as u8);
@@ -71,8 +66,6 @@ fn write_bmp(frame: &DisplayFrame) -> std::io::Result<()> {
     std::fs::rename(&tmp, &path)
 }
 
-/// Joins the display_frames service and streams frames to disk. Blocks; run
-/// on its own thread.
 pub fn run() -> anyhow::Result<()> {
     let sim = SimServices::join(Some("AtlasvexDisplay"), &Config::default())?;
     let subscriber = sim.display_frames()?.subscriber_builder().create()?;
@@ -103,20 +96,16 @@ pub struct DisplayEngine {
 
 #[qobject(Singleton, ConvertToCamelCase)]
 impl DisplayEngine {
-    /// Monotonic sequence of streamed frames; 0 = nothing received yet.
     #[qslot]
     fn frame_seq(&self) -> u64 {
         FRAME_SEQ.load(Ordering::Acquire)
     }
 
-    /// Path of the current frame's BMP file, for a QML Image source.
     #[qslot]
     fn frame_path(&self) -> String {
         frame_path().to_string_lossy().into_owned()
     }
 
-    /// Queues a touch or click event for the robot program, in display
-    /// coordinates (0-480 x 0-272). kind: 0 = press, 1 = hold, 2 = release.
     #[qslot]
     fn send_input(&mut self, kind: i32, x: i32, y: i32) {
         let kind = match kind {
@@ -125,9 +114,6 @@ impl DisplayEngine {
             _ => DisplayInputKind::Release,
         };
 
-        // Mirrors the reference viewer's counters: each press bumps the
-        // click count, and the event carries (presses, releases) so the
-        // robot can detect missed events.
         if kind == DisplayInputKind::Press {
             self.num_clicks = self.num_clicks.wrapping_add(1);
         }

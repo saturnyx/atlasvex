@@ -13,8 +13,6 @@ fn main() -> std::io::Result<()> {
     // Theme singleton and sibling components resolve from the resource
     // filesystem without extracting anything to disk.
     let code = {
-        // Both engine threads only touch shared plain data, never Qt, so
-        // they can run beside the UI event loop.
         std::thread::Builder::new()
             .name("simengine".to_owned())
             .spawn(|| {
