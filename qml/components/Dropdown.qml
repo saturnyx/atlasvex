@@ -11,14 +11,13 @@ ComboBox {
 
     bottomPadding: 6
     leftPadding: 10
-    rightPadding: 26
+    rightPadding: 10
     topPadding: 6
 
     background: Rectangle {
         border.color: Theme.outline
         border.width: 1
         color: control.hovered ? Theme.surface2 : Theme.surface1
-        radius: 6
 
         Behavior on color {
             ColorAnimation {
@@ -39,13 +38,10 @@ ComboBox {
         required property string modelData
 
         highlighted: control.highlightedIndex === index
-        leftPadding: 6
-        rightPadding: 6
-        width: control.width - 16
+        width: control.width
 
         background: Rectangle {
             color: item.highlighted ? Theme.surface2 : "transparent"
-            radius: 4
         }
         contentItem: Label {
             color: item.highlighted ? Theme.text : Theme.textMuted
@@ -53,24 +49,40 @@ ComboBox {
             verticalAlignment: Text.AlignVCenter
         }
     }
-    indicator: Label {
-        anchors.right: parent.right
-        anchors.rightMargin: 8
-        anchors.verticalCenter: parent.verticalCenter
-        color: Theme.textMuted
-        text: "\u25BE"
-    }
     popup: Popup {
+        id: popup
+
         implicitHeight: contentItem.implicitHeight + 8
+        // Clip so the height animation unfolds the list straight down and
+        // folds it away again, instead of spilling items outside the frame.
+        clip: true
         padding: 4
         width: control.width
         y: control.height + 4
+
+        enter: Transition {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+                from: 0
+                property: "height"
+                to: popup.implicitHeight
+            }
+        }
+        exit: Transition {
+            NumberAnimation {
+                duration: 140
+                easing.type: Easing.InQuad
+                from: popup.implicitHeight
+                property: "height"
+                to: 0
+            }
+        }
 
         background: Rectangle {
             border.color: Theme.outline
             border.width: 1
             color: Theme.surface1
-            radius: 6
         }
         contentItem: ListView {
             clip: true

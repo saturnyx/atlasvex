@@ -94,17 +94,22 @@ Rectangle {
         anchors.top: parent.top
         text: qsTr("Options")
 
-        onClicked: optionsMenu.popup(optionsButton.x, optionsButton.y + optionsButton.height)
+        onClicked: optionsMenu.open()
     }
     PopupMenu {
         id: optionsMenu
 
+        anchorItem: optionsButton
+
         Action {
+            icon.source: Qt.resolvedUrl("assets/icons/question.svg")
             text: qsTr("About")
 
             onTriggered: bar.aboutRequested()
         }
         Action {
+            icon.source: Qt.resolvedUrl("assets/icons/cross.svg")
+
             text: qsTr("Quit")
 
             onTriggered: Qt.quit()

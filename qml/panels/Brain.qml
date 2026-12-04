@@ -182,7 +182,6 @@ Rectangle {
                 source: "qrc:/atlasvex/assets/illustrations/brain.png"
                 sourceSize: Qt.size(view.designWidth, view.designHeight)
             }
-
             Repeater {
                 delegate: PinSlot {
                 }
@@ -241,7 +240,6 @@ Rectangle {
                     }
                 }
             }
-
             Repeater {
                 delegate: PinSlot {
                     flipped: true
@@ -302,8 +300,6 @@ Rectangle {
                 }
             }
         }
-
-
         DisplayOverlay {
             brainCenter: Qt.point(scene.x + scene.width / 2, scene.y + scene.height / 2)
             brainZoom: view.zoom
