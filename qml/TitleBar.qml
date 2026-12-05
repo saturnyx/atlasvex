@@ -116,7 +116,6 @@ Rectangle {
         }
         Action {
             icon.source: Qt.resolvedUrl("assets/icons/cross.svg")
-
             text: qsTr("Quit")
 
             onTriggered: Qt.quit()

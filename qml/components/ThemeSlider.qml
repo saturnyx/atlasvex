@@ -9,9 +9,9 @@ Slider {
     implicitHeight: 20
 
     background: Rectangle {
-        implicitHeight: 4
         color: Theme.outline
         height: implicitHeight
+        implicitHeight: 4
         radius: 2
         width: control.availableWidth
         x: control.leftPadding
@@ -25,12 +25,12 @@ Slider {
         }
     }
     handle: Rectangle {
-        implicitHeight: 14
-        implicitWidth: 14
         border.color: control.hovered || control.pressed ? Theme.textMuted : Theme.outline
         border.width: 1
         color: control.pressed ? Theme.textMuted : Theme.surface2
         height: implicitHeight
+        implicitHeight: 14
+        implicitWidth: 14
         radius: 2
         width: implicitWidth
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)

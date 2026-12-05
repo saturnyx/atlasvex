@@ -57,6 +57,18 @@ ComboBox {
         width: control.width
         y: popup.restY
 
+        background: Rectangle {
+            border.color: Theme.outline
+            border.width: 1
+            color: Theme.surface1
+        }
+        contentItem: ListView {
+            clip: true
+            currentIndex: control.highlightedIndex
+            implicitHeight: contentHeight
+            model: control.popup.visible ? control.delegateModel : null
+        }
+
         // Fade while sliding straight down into place. Only opacity and y
         // are animated — never height — so the popup keeps its natural
         // size from the first open on and no animation can leave it
@@ -90,18 +102,6 @@ ComboBox {
                 property: "y"
                 to: popup.restY - 10
             }
-        }
-
-        background: Rectangle {
-            border.color: Theme.outline
-            border.width: 1
-            color: Theme.surface1
-        }
-        contentItem: ListView {
-            clip: true
-            currentIndex: control.highlightedIndex
-            implicitHeight: contentHeight
-            model: control.popup.visible ? control.delegateModel : null
         }
     }
 }

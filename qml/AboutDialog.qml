@@ -16,10 +16,9 @@ TextDialog {
         color: Theme.textMuted
         font.pixelSize: 13
         text: qsTr("Version %1").arg(AppInfo.version())
-        wrapMode: Text.WordWrap
         width: parent.width - 40
+        wrapMode: Text.WordWrap
     }
-
     Flickable {
         id: aboutContent
 
@@ -34,16 +33,17 @@ TextDialog {
         height: 260
         width: parent.width - 40
 
+        ScrollBar.vertical: ScrollBar {
+        }
+
         Text {
             id: aboutText
 
             color: Theme.textMuted
             font.pixelSize: 13
             text: qsTr("Licensed under GPL-v3\n\nSpecial thanks to Vexide and its contributors for developing the roboscope-ipc project which Atlasvex is based on.")
-            wrapMode: Text.WordWrap
             width: aboutContent.width
+            wrapMode: Text.WordWrap
         }
-
-        ScrollBar.vertical: ScrollBar {}
     }
 }

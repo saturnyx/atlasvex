@@ -21,6 +21,9 @@ TextDialog {
         height: 480
         width: parent.width - 40
 
+        ScrollBar.vertical: ScrollBar {
+        }
+
         Text {
             id: readmeBody
 
@@ -28,10 +31,8 @@ TextDialog {
             font.pixelSize: 13
             text: readmeDialog.readmeText
             textFormat: Text.MarkdownText
-            wrapMode: Text.WordWrap
             width: readmeContent.width
+            wrapMode: Text.WordWrap
         }
-
-        ScrollBar.vertical: ScrollBar {}
     }
 }

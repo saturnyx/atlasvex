@@ -9,7 +9,6 @@ Dialog {
     id: dialog
 
     default property alias bodyContent: body.data
-
     property real yTarget: parent.height
 
     modal: true

@@ -8,41 +8,34 @@ import atlasvex
 Rectangle {
     id: panel
 
-    // Geometry shared between the node cards, the edge canvas and port hit
-    // testing, in content pixels.
-    readonly property int grid: 20
-    readonly property int nodeWidth: 180
-    readonly property int nodeHeaderHeight: 32
-    readonly property int nodeBodyTop: 8
-    readonly property int portRowHeight: 22
-    readonly property int portRadius: 5
-
-    property bool snapEnabled: true
-
-    property var nodesData: []
-    property var edgesData: []
-    property point spawnPosition: Qt.point(0, 0)
-    // Connection being dragged: { fromNode, fromPort, from, pos }.
-    property var pending: null
-    // Input port currently under a dragged connection, for highlighting.
-    property var hoverTarget: null
-
-    // Live node items by id, so edge endpoints track drags.
-    property var nodeItems: ({})
-
     // Content item for mapping mouse positions into canvas coordinates, and
     // the edge canvas node cards repaint while dragged.
     readonly property alias canvas: canvasArea
     readonly property alias edgeLayer: edgesCanvas
+    property var edgesData: []
 
-    function snap(value) {
-        return snapEnabled ? Math.round(value / grid) * grid : value;
+    // Geometry shared between the node cards, the edge canvas and port hit
+    // testing, in content pixels.
+    readonly property int grid: 20
+    // Input port currently under a dragged connection, for highlighting.
+    property var hoverTarget: null
+    readonly property int nodeBodyTop: 8
+    readonly property int nodeHeaderHeight: 32
+
+    // Live node items by id, so edge endpoints track drags.
+    property var nodeItems: ({})
+    readonly property int nodeWidth: 180
+    property var nodesData: []
+    // Connection being dragged: { fromNode, fromPort, from, pos }.
+    property var pending: null
+    readonly property int portRadius: 5
+    readonly property int portRowHeight: 22
+    property bool snapEnabled: true
+    property point spawnPosition: Qt.point(0, 0)
+
+    function addNodeAt(kind) {
+        GraphEngine.addNode(kind, snap(spawnPosition.x), snap(spawnPosition.y));
     }
-
-    function fmt(value) {
-        return (Math.round(value * 100) / 100).toString();
-    }
-
     function centerNodes() {
         if (nodesData.length === 0) {
             flick.contentX = 0;
@@ -59,12 +52,7 @@ Rectangle {
             const x = item ? item.x : data.x;
             const y = item ? item.y : data.y;
             const width = item ? item.width : data.kind === "display" ? 320 : nodeWidth;
-            const height = item ? item.height : data.kind === "display" ? 320 : Math.ceil((
-                (data.kind === "snapshot" || data.kind === "command" ? 42 : nodeHeaderHeight)
-                + nodeBodyTop
-                + Math.max(data.inputs.length, data.outputs.length, data.kind === "slider" ? 3 : 1) * portRowHeight
-                + 8
-            ) / grid) * grid;
+            const height = item ? item.height : data.kind === "display" ? 320 : Math.ceil(((data.kind === "snapshot" || data.kind === "command" ? 42 : nodeHeaderHeight) + nodeBodyTop + Math.max(data.inputs.length, data.outputs.length, data.kind === "slider" ? 3 : 1) * portRowHeight + 8) / grid) * grid;
             left = Math.min(left, x);
             top = Math.min(top, y);
             right = Math.max(right, x + width);
@@ -74,20 +62,24 @@ Rectangle {
         flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, (left + right - flick.width) / 2));
         flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, (top + bottom - flick.height) / 2));
     }
-
-    function isConnected(nodeId, inputPort) {
-        return edgesData.some(edge => edge.to === nodeId && edge.toPort === inputPort);
+    function drawEdge(ctx, a, b) {
+        const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y);
+        ctx.stroke();
     }
-
-    function inputPortPos(nodeId, port) {
-        const item = nodeItems[nodeId];
-        if (!item) return null;
-        return Qt.point(item.x, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
-    }
-    function outputPortPos(nodeId, port) {
-        const item = nodeItems[nodeId];
-        if (!item) return null;
-        return Qt.point(item.x + nodeWidth, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+    function endConnection(pos) {
+        if (!pending)
+            return;
+        const target = hoverTarget || findInputPort(pos, pending.fromNode);
+        const fromNode = pending.fromNode;
+        const fromPort = pending.fromPort;
+        pending = null;
+        hoverTarget = null;
+        edgesCanvas.requestPaint();
+        if (target && target.node !== fromNode)
+            GraphEngine.connectPorts(fromNode, fromPort, target.node, target.port);
     }
 
     // Nearest input port within snap distance of pos, excluding the
@@ -100,7 +92,8 @@ Rectangle {
                 continue;
             for (let i = 0; i < node.inputs.length; ++i) {
                 const p = inputPortPos(node.id, i);
-                if (!p) continue;
+                if (!p)
+                    continue;
                 const dist = Math.hypot(p.x - pos.x, p.y - pos.y);
                 if (dist <= bestDist) {
                     bestDist = dist;
@@ -113,6 +106,39 @@ Rectangle {
         }
         return best;
     }
+    function fmt(value) {
+        return (Math.round(value * 100) / 100).toString();
+    }
+    function inputPortPos(nodeId, port) {
+        const item = nodeItems[nodeId];
+        if (!item)
+            return null;
+        return Qt.point(item.x, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+    }
+    function isConnected(nodeId, inputPort) {
+        return edgesData.some(edge => edge.to === nodeId && edge.toPort === inputPort);
+    }
+    function moveConnection(pos) {
+        if (!pending)
+            return;
+        pending.pos = pos;
+        hoverTarget = findInputPort(pos, pending.fromNode);
+        edgesCanvas.requestPaint();
+    }
+    function outputPortPos(nodeId, port) {
+        const item = nodeItems[nodeId];
+        if (!item)
+            return null;
+        return Qt.point(item.x + nodeWidth, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+    }
+    function reload() {
+        nodesData = JSON.parse(GraphEngine.nodesJson()).nodes;
+        edgesData = JSON.parse(GraphEngine.edgesJson()).edges;
+        edgesCanvas.requestPaint();
+    }
+    function snap(value) {
+        return snapEnabled ? Math.round(value / grid) * grid : value;
+    }
 
     // Snaps a dropped node to the grid and commits its position.
     function snapNode(item) {
@@ -121,14 +147,10 @@ Rectangle {
         GraphEngine.setNodePosition(item.nodeData.id, item.x, item.y);
         edgesCanvas.requestPaint();
     }
-
-    function addNodeAt(kind) {
-        GraphEngine.addNode(kind, snap(spawnPosition.x), snap(spawnPosition.y));
-    }
-
     function startConnection(fromNode, fromPort) {
         const from = outputPortPos(fromNode, fromPort);
-        if (!from) return;
+        if (!from)
+            return;
         pending = {
             fromNode: fromNode,
             fromPort: fromPort,
@@ -138,47 +160,18 @@ Rectangle {
         hoverTarget = null;
         edgesCanvas.requestPaint();
     }
-    function moveConnection(pos) {
-        if (!pending) return;
-        pending.pos = pos;
-        hoverTarget = findInputPort(pos, pending.fromNode);
-        edgesCanvas.requestPaint();
-    }
-    function endConnection(pos) {
-        if (!pending) return;
-        const target = hoverTarget || findInputPort(pos, pending.fromNode);
-        const fromNode = pending.fromNode;
-        const fromPort = pending.fromPort;
-        pending = null;
-        hoverTarget = null;
-        edgesCanvas.requestPaint();
-        if (target && target.node !== fromNode)
-            GraphEngine.connectPorts(fromNode, fromPort, target.node, target.port);
-    }
 
-    function drawEdge(ctx, a, b) {
-        const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.bezierCurveTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y);
-        ctx.stroke();
-    }
-
-    function reload() {
-        nodesData = JSON.parse(GraphEngine.nodesJson()).nodes;
-        edgesData = JSON.parse(GraphEngine.edgesJson()).edges;
-        edgesCanvas.requestPaint();
-    }
+    color: Theme.bg
 
     Component.onCompleted: reload()
-    Connections {
-        target: GraphEngine
 
+    Connections {
         function onGraphChanged() {
             panel.reload();
         }
-    }
 
+        target: GraphEngine
+    }
     Item {
         id: contextAnchor
 
@@ -195,46 +188,58 @@ Rectangle {
             isSubmenu: true
             title: qsTr("Add")
 
-            Action {
-                text: qsTr("Number")
+            PopupMenu {
+                isSubmenu: true
+                title: qsTr("Math")
 
-                onTriggered: panel.addNodeAt("number")
+                Action {
+                    text: qsTr("Number")
+
+                    onTriggered: panel.addNodeAt("number")
+                }
             }
-            Action {
-                text: qsTr("Add")
+            PopupMenu {
+                isSubmenu: true
+                title: qsTr("Math")
 
-                onTriggered: panel.addNodeAt("add")
+                Action {
+                    text: qsTr("Add")
+
+                    onTriggered: panel.addNodeAt("add")
+                }
+                Action {
+                    text: qsTr("Subtract")
+
+                    onTriggered: panel.addNodeAt("subtract")
+                }
+                Action {
+                    text: qsTr("Multiply")
+
+                    onTriggered: panel.addNodeAt("multiply")
+                }
+                Action {
+                    text: qsTr("Divide")
+
+                    onTriggered: panel.addNodeAt("divide")
+                }
             }
-            Action {
-                text: qsTr("Subtract")
+            PopupMenu {
+                isSubmenu: true
+                title: qsTr("Misc")
 
-                onTriggered: panel.addNodeAt("subtract")
-            }
-            Action {
-                text: qsTr("Multiply")
+                Action {
+                    text: qsTr("Slider")
 
-                onTriggered: panel.addNodeAt("multiply")
-            }
-            Action {
-                text: qsTr("Divide")
+                    onTriggered: panel.addNodeAt("slider")
+                }
+                Action {
+                    text: qsTr("Display")
 
-                onTriggered: panel.addNodeAt("divide")
-            }
-            Action {
-                text: qsTr("Slider")
-
-                onTriggered: panel.addNodeAt("slider")
-            }
-            Action {
-                text: qsTr("Display")
-
-                onTriggered: panel.addNodeAt("display")
+                    onTriggered: panel.addNodeAt("display")
+                }
             }
         }
     }
-
-    color: Theme.bg
-
     Flickable {
         id: flick
 
@@ -249,8 +254,8 @@ Rectangle {
         Item {
             id: canvasArea
 
-            width: flick.contentWidth
             height: flick.contentHeight
+            width: flick.contentWidth
 
             Canvas {
                 id: gridCanvas
@@ -294,8 +299,7 @@ Rectangle {
                     if (panel.pending) {
                         // While a valid input port is in range, the line
                         // snaps to it and lights up.
-                        const target = panel.hoverTarget
-                            && panel.inputPortPos(panel.hoverTarget.node, panel.hoverTarget.port);
+                        const target = panel.hoverTarget && panel.inputPortPos(panel.hoverTarget.node, panel.hoverTarget.port);
                         if (target) {
                             ctx.strokeStyle = Theme.text;
                             panel.drawEdge(ctx, panel.pending.from, target);
@@ -308,7 +312,6 @@ Rectangle {
                     }
                 }
             }
-
             MouseArea {
                 id: contextArea
 
@@ -331,19 +334,20 @@ Rectangle {
             MouseArea {
                 id: panArea
 
-                anchors.fill: parent
-                acceptedButtons: Qt.MiddleButton
-
                 property point lastPos
 
-                onPressed: mouse => lastPos = Qt.point(mouse.x - flick.contentX, mouse.y - flick.contentY)
+                acceptedButtons: Qt.MiddleButton
+                anchors.fill: parent
+
                 onPositionChanged: mouse => {
-                    if (!pressed) return;
+                    if (!pressed)
+                        return;
                     const pos = Qt.point(mouse.x - flick.contentX, mouse.y - flick.contentY);
                     flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, flick.contentX - (pos.x - lastPos.x)));
                     flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, flick.contentY - (pos.y - lastPos.y)));
                     lastPos = pos;
                 }
+                onPressed: mouse => lastPos = Qt.point(mouse.x - flick.contentX, mouse.y - flick.contentY)
             }
             Repeater {
                 model: panel.nodesData
@@ -359,7 +363,6 @@ Rectangle {
             }
         }
     }
-
     Label {
         anchors.centerIn: parent
         color: Theme.textMuted
@@ -368,7 +371,6 @@ Rectangle {
         text: qsTr("No nodes yet.\nCheck pins in the Brain view or right-click to add nodes.")
         visible: panel.nodesData.length === 0
     }
-
     CheckBox {
         id: snapCheck
 
@@ -387,11 +389,9 @@ Rectangle {
         }
         indicator: Image {
             height: 16
-            source: snapCheck.checked
-                    ? "qrc:/atlasvex/assets/icons/checkbox-true.svg"
-                    : "qrc:/atlasvex/assets/icons/checkbox-false.svg"
-            sourceSize: Qt.size(32, 32)
             smooth: false
+            source: snapCheck.checked ? "qrc:/atlasvex/assets/icons/checkbox-true.svg" : "qrc:/atlasvex/assets/icons/checkbox-false.svg"
+            sourceSize: Qt.size(32, 32)
             width: 16
             x: snapCheck.leftPadding
             y: parent.height / 2 - height / 2
@@ -399,7 +399,6 @@ Rectangle {
 
         onToggled: panel.snapEnabled = checked
     }
-
     TextButton {
         anchors.bottom: snapCheck.top
         anchors.bottomMargin: 8

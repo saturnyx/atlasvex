@@ -12,27 +12,21 @@ import atlasvex
 Rectangle {
     id: node
 
-    required property var nodeData
-
-    property var editor
-
     readonly property bool deviceNode: nodeData.kind === "snapshot" || nodeData.kind === "command"
+    readonly property bool displayNode: nodeData.kind === "display"
+    property var editor
+    readonly property int headerHeight: deviceNode ? 42 : editor.nodeHeaderHeight
+    required property var nodeData
+    readonly property int nodeWidth: displayNode ? 320 : editor.nodeWidth
     readonly property bool numberNode: nodeData.kind === "number"
     readonly property bool sliderNode: nodeData.kind === "slider"
-    readonly property bool displayNode: nodeData.kind === "display"
-    readonly property int headerHeight: deviceNode ? 42 : editor.nodeHeaderHeight
-    readonly property int nodeWidth: displayNode ? 320 : editor.nodeWidth
 
     function portY(index) {
-        return node.headerHeight + node.editor.nodeBodyTop
-            + index * node.editor.portRowHeight + node.editor.portRowHeight / 2;
+        return node.headerHeight + node.editor.nodeBodyTop + index * node.editor.portRowHeight + node.editor.portRowHeight / 2;
     }
 
     color: Theme.surface1
-    height: node.displayNode ? 320 : Math.ceil((node.headerHeight
-            + node.editor.nodeBodyTop
-            + Math.max(nodeData.inputs.length, nodeData.outputs.length, node.sliderNode ? 3 : 1) * node.editor.portRowHeight
-            + 8) / node.editor.grid) * node.editor.grid
+    height: node.displayNode ? 320 : Math.ceil((node.headerHeight + node.editor.nodeBodyTop + Math.max(nodeData.inputs.length, nodeData.outputs.length, node.sliderNode ? 3 : 1) * node.editor.portRowHeight + 8) / node.editor.grid) * node.editor.grid
     width: node.nodeWidth
 
     Component.onCompleted: node.editor.nodeItems[nodeData.id] = node
@@ -45,15 +39,13 @@ Rectangle {
         border.width: 1
         color: "transparent"
     }
-
     MouseArea {
         id: dragArea
 
         anchors.fill: parent
         cursorShape: Qt.SizeAllCursor
-        drag.threshold: 1
-
         drag.target: node
+        drag.threshold: 1
 
         onPositionChanged: node.editor.edgeLayer.requestPaint()
         onReleased: node.editor.snapNode(node)
@@ -129,14 +121,15 @@ Rectangle {
             anchors.margins: 8
             color: Theme.text
             font.pixelSize: 12
-            selectionColor:Theme.text
-            selectedTextColor: Theme.bg
             selectByMouse: true
+            selectedTextColor: Theme.bg
+            selectionColor: Theme.text
             text: node.editor.fmt(node.nodeData.value)
+            verticalAlignment: TextInput.AlignVCenter
+
             validator: DoubleValidator {
                 locale: "C"
             }
-            verticalAlignment: TextInput.AlignVCenter
 
             onEditingFinished: {
                 const value = parseFloat(numberInput.text);
@@ -145,7 +138,6 @@ Rectangle {
             }
         }
     }
-
     ThemeSlider {
         id: sliderControl
 
@@ -168,21 +160,17 @@ Rectangle {
             }
         }
     }
-
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         color: Theme.text
         elide: Text.ElideRight
         font.pixelSize: 48
         horizontalAlignment: Text.AlignHCenter
-        text: node.nodeData.inputs.length > 0
-              ? node.editor.fmt(node.nodeData.inputs[0].value)
-              : ""
+        text: node.nodeData.inputs.length > 0 ? node.editor.fmt(node.nodeData.inputs[0].value) : ""
         visible: node.displayNode
         width: node.width - 32
         y: node.headerHeight + (node.height - node.headerHeight - height) / 2
     }
-
     Repeater {
         model: node.nodeData.inputs
 
@@ -202,13 +190,10 @@ Rectangle {
     component InputRow: Item {
         id: input
 
+        readonly property bool connected: node.editor.isConnected(node.nodeData.id, index)
+        readonly property bool dropTarget: node.editor.hoverTarget !== null && node.editor.hoverTarget.node === node.nodeData.id && node.editor.hoverTarget.port === index
         required property int index
         required property var modelData
-
-        readonly property bool connected: node.editor.isConnected(node.nodeData.id, index)
-        readonly property bool dropTarget: node.editor.hoverTarget !== null
-            && node.editor.hoverTarget.node === node.nodeData.id
-            && node.editor.hoverTarget.port === index
 
         height: node.editor.portRowHeight
         width: node.width
@@ -229,9 +214,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.textMuted
             font.pixelSize: 10
-            text: input.connected
-                  ? input.modelData.name + " = " + node.editor.fmt(input.modelData.value)
-                  : input.modelData.name
+            text: input.connected ? input.modelData.name + " = " + node.editor.fmt(input.modelData.value) : input.modelData.name
         }
         MouseArea {
             acceptedButtons: Qt.RightButton
@@ -263,10 +246,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.textMuted
             font.pixelSize: 10
-            text: output.modelData.name + " = "
-                  + node.editor.fmt(node.sliderNode && output.index === 0
-                                    ? sliderControl.value
-                                    : output.modelData.value)
+            text: output.modelData.name + " = " + node.editor.fmt(node.sliderNode && output.index === 0 ? sliderControl.value : output.modelData.value)
             visible: !node.numberNode
         }
         Rectangle {
@@ -283,8 +263,8 @@ Rectangle {
             width: 20
             x: node.width - 10
 
-            onPressed: node.editor.startConnection(node.nodeData.id, output.index)
             onPositionChanged: mouse => node.editor.moveConnection(mapToItem(node.editor.canvas, mouse.x, mouse.y))
+            onPressed: node.editor.startConnection(node.nodeData.id, output.index)
             onReleased: mouse => node.editor.endConnection(mapToItem(node.editor.canvas, mouse.x, mouse.y))
         }
     }

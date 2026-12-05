@@ -7,12 +7,12 @@ Rectangle {
 
     property bool ipcConnected: false
 
-    color: Theme.surface1
-    height: 28
-
     function refreshConnectionStatus() {
         ipcConnected = SimEngine.ipcConnected();
     }
+
+    color: Theme.surface1
+    height: 28
 
     Component.onCompleted: refreshConnectionStatus()
 
@@ -23,7 +23,6 @@ Rectangle {
 
         onTriggered: bar.refreshConnectionStatus()
     }
-
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
@@ -40,11 +39,9 @@ Rectangle {
         Image {
             anchors.verticalCenter: parent.verticalCenter
             height: 28
-            source: bar.ipcConnected
-                ? "qrc:/atlasvex/assets/icons/connected.svg"
-                : "qrc:/atlasvex/assets/icons/disconnected.svg"
-            sourceSize: Qt.size(32, 32)
             smooth: false
+            source: bar.ipcConnected ? "qrc:/atlasvex/assets/icons/connected.svg" : "qrc:/atlasvex/assets/icons/disconnected.svg"
+            sourceSize: Qt.size(32, 32)
             width: 28
         }
         Label {

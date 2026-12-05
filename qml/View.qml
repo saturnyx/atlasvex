@@ -4,10 +4,11 @@ import QtQuick.Controls
 Item {
     id: view
 
-    anchors.fill: parent
-    clip: true
     property int currentIndex: 0
     property real pagePosition: currentIndex
+
+    anchors.fill: parent
+    clip: true
 
     Behavior on pagePosition {
         NumberAnimation {

@@ -15,20 +15,6 @@ Menu {
     // with it. The usage site sets it; open/close handling stay at the usage
     // site. Submenus leave placement to their parent menu.
     property Item anchorItem: null
-    property bool isSubmenu: false
-
-    // Resting position, below the anchor item.
-    readonly property real restX: anchorItem ? anchorItem.x : 0
-    readonly property real restY: anchorItem ? anchorItem.y + anchorItem.height : 0
-
-    padding: 4
-
-    onAboutToShow: {
-        if (!isSubmenu) {
-            x = restX;
-            y = restY;
-        }
-    }
 
     // Fade while sliding straight down into place. Only opacity and y are
     // animated — never height — so the popup keeps its natural size from
@@ -63,8 +49,15 @@ Menu {
             to: menu.restY - 10
         }
     }
+    property bool isSubmenu: false
+
+    // Resting position, below the anchor item.
+    readonly property real restX: anchorItem ? anchorItem.x : 0
+    readonly property real restY: anchorItem ? anchorItem.y + anchorItem.height : 0
+
     enter: isSubmenu ? null : anchoredEnter
     exit: isSubmenu ? null : anchoredExit
+    padding: 4
 
     background: Rectangle {
         border.color: Theme.outline
@@ -72,7 +65,6 @@ Menu {
         color: Theme.surface1
         implicitWidth: 200
     }
-
     delegate: MenuItem {
         id: item
 
@@ -114,6 +106,13 @@ Menu {
                     }
                 }
             }
+        }
+    }
+
+    onAboutToShow: {
+        if (!isSubmenu) {
+            x = restX;
+            y = restY;
         }
     }
 }

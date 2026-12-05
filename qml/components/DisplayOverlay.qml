@@ -11,7 +11,6 @@ Rectangle {
     readonly property real brainY: -0.7
     property real brainZoom: 1
     readonly property real displayAspectRatio: 480 / 272
-
     readonly property string frameUrl: "file://" + DisplayEngine.framePath()
     property int lastSeq: 0
     readonly property int screenHeight: Math.round(screenWidth / displayAspectRatio)
@@ -32,7 +31,6 @@ Rectangle {
         fillMode: Image.Stretch
         source: ""
     }
-
     MouseArea {
         id: touchArea
 
