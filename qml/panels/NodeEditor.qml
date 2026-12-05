@@ -385,33 +385,25 @@ Rectangle {
             text: snapCheck.text
             verticalAlignment: Text.AlignVCenter
         }
-        indicator: Rectangle {
-            implicitHeight: 16
-            implicitWidth: 16
-            radius: 3
-            border.color: snapCheck.hovered ? Theme.textMuted : Theme.outline
-            border.width: 1
-            color: snapCheck.pressed ? Theme.surface2 : Theme.surface1
+        indicator: Image {
+            height: 16
+            source: snapCheck.checked
+                    ? "qrc:/atlasvex/assets/icons/checkbox-true.svg"
+                    : "qrc:/atlasvex/assets/icons/checkbox-false.svg"
+            sourceSize: Qt.size(32, 32)
+            smooth: false
+            width: 16
             x: snapCheck.leftPadding
             y: parent.height / 2 - height / 2
-
-            Rectangle {
-                anchors.centerIn: parent
-                color: Theme.text
-                height: 8
-                radius: 2
-                visible: snapCheck.checked
-                width: 8
-            }
         }
 
         onToggled: panel.snapEnabled = checked
     }
 
     TextButton {
-        anchors.right: snapCheck.left
-        anchors.rightMargin: 8
-        anchors.verticalCenter: snapCheck.verticalCenter
+        anchors.bottom: snapCheck.top
+        anchors.bottomMargin: 8
+        anchors.right: snapCheck.right
         text: qsTr("Center")
 
         onClicked: panel.centerNodes()

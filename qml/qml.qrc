@@ -27,6 +27,8 @@
         <file alias="assets/icons/connected.svg">../assets/icons/connected.svg</file>
         <file alias="assets/icons/disconnected.svg">../assets/icons/disconnected.svg</file>
         <file alias="assets/icons/cross.svg">../assets/icons/cross.svg</file>
+        <file alias="assets/icons/checkbox-false.svg">../assets/icons/checkbox-false.svg</file>
+        <file alias="assets/icons/checkbox-true.svg">../assets/icons/checkbox-true.svg</file>
         <file alias="assets/illustrations/brain.png">../assets/illustrations/brain.png</file>
         <file alias="assets/illustrations/pin.png">../assets/illustrations/pin.png</file>
         <file alias="assets/illustrations/pin-pressed.png">../assets/illustrations/pin-pressed.png</file>

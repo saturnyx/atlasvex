@@ -1,17 +1,41 @@
 import QtQuick
 import QtQuick.Controls
 
-SwipeView {
+Item {
     id: view
 
     anchors.fill: parent
-    interactive: false
+    clip: true
+    property int currentIndex: 0
+    property real pagePosition: currentIndex
 
-    NodeEditorPanel {
+    Behavior on pagePosition {
+        NumberAnimation {
+            duration: 400
+            easing.bezierCurve: [0.4, 0.0, 0.2, 1.0, 1.0, 1.0]
+            easing.type: Easing.Bezier
+        }
     }
-    BrainPanel {
-    }
-    Rectangle {
-        color: "#000011"
+
+    Row {
+        id: pages
+
+        height: view.height
+        width: view.width * 3
+        x: -view.pagePosition * view.width
+
+        NodeEditorPanel {
+            height: view.height
+            width: view.width
+        }
+        BrainPanel {
+            height: view.height
+            width: view.width
+        }
+        Rectangle {
+            color: "#000011"
+            height: view.height
+            width: view.width
+        }
     }
 }
