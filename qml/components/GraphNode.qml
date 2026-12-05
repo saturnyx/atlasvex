@@ -18,19 +18,20 @@ Rectangle {
 
     readonly property bool deviceNode: nodeData.kind === "snapshot" || nodeData.kind === "command"
     readonly property bool numberNode: nodeData.kind === "number"
+    readonly property int headerHeight: deviceNode ? 42 : editor.nodeHeaderHeight
 
     function portY(index) {
-        return node.editor.nodeHeaderHeight + node.editor.nodeBodyTop
+        return node.headerHeight + node.editor.nodeBodyTop
             + index * node.editor.portRowHeight + node.editor.portRowHeight / 2;
     }
 
     border.color: Theme.outline
     border.width: 1
     color: Theme.surface1
-    height: node.editor.nodeHeaderHeight
+    height: Math.ceil((node.headerHeight
             + node.editor.nodeBodyTop
             + Math.max(nodeData.inputs.length, nodeData.outputs.length, 1) * node.editor.portRowHeight
-            + 8
+            + 8) / node.editor.grid) * node.editor.grid
     width: node.editor.nodeWidth
 
     Component.onCompleted: node.editor.nodeItems[nodeData.id] = node
@@ -54,16 +55,19 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: 10
         anchors.top: parent.top
-        anchors.topMargin: 8
+        anchors.topMargin: node.deviceNode ? 5 : 8
         color: Theme.text
+        elide: Text.ElideRight
         font.bold: true
         font.pixelSize: 12
         text: node.nodeData.title
+        width: parent.width - 20
     }
     Label {
-        anchors.baseline: title.baseline
-        anchors.right: deleteButton.left
-        anchors.rightMargin: 8
+        anchors.left: parent.left
+        anchors.leftMargin: 10
+        anchors.top: title.bottom
+        anchors.topMargin: 1
         color: Theme.textMuted
         font.pixelSize: 9
         text: node.nodeData.subtitle
@@ -74,7 +78,8 @@ Rectangle {
 
         anchors.right: parent.right
         anchors.rightMargin: 10
-        anchors.verticalCenter: title.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 8
         color: deleteHover.containsMouse ? Theme.text : Theme.textMuted
         fillMode: IconImage.PreserveAspectFit
         height: 12

@@ -43,6 +43,36 @@ Rectangle {
         return (Math.round(value * 100) / 100).toString();
     }
 
+    function centerNodes() {
+        if (nodesData.length === 0) {
+            flick.contentX = 0;
+            flick.contentY = 0;
+            return;
+        }
+
+        let left = Infinity;
+        let top = Infinity;
+        let right = -Infinity;
+        let bottom = -Infinity;
+        for (const data of nodesData) {
+            const item = nodeItems[data.id];
+            const width = item ? item.width : nodeWidth;
+            const height = item ? item.height : Math.ceil((
+                (data.kind === "snapshot" || data.kind === "command" ? 42 : nodeHeaderHeight)
+                + nodeBodyTop
+                + Math.max(data.inputs.length, data.outputs.length, 1) * portRowHeight
+                + 8
+            ) / grid) * grid;
+            left = Math.min(left, data.x);
+            top = Math.min(top, data.y);
+            right = Math.max(right, data.x + width);
+            bottom = Math.max(bottom, data.y + height);
+        }
+
+        flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, (left + right - flick.width) / 2));
+        flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, (top + bottom - flick.height) / 2));
+    }
+
     function isConnected(nodeId, inputPort) {
         return edgesData.some(edge => edge.to === nodeId && edge.toPort === inputPort);
     }
@@ -50,12 +80,12 @@ Rectangle {
     function inputPortPos(nodeId, port) {
         const item = nodeItems[nodeId];
         if (!item) return null;
-        return Qt.point(item.x, item.y + nodeHeaderHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+        return Qt.point(item.x, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
     }
     function outputPortPos(nodeId, port) {
         const item = nodeItems[nodeId];
         if (!item) return null;
-        return Qt.point(item.x + nodeWidth, item.y + nodeHeaderHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+        return Qt.point(item.x + nodeWidth, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
     }
 
     // Nearest input port within snap distance of pos, excluding the
@@ -87,6 +117,7 @@ Rectangle {
         item.x = snap(item.x);
         item.y = snap(item.y);
         GraphEngine.setNodePosition(item.nodeData.id, item.x, item.y);
+        edgesCanvas.requestPaint();
     }
 
     function addNodeAt(kind) {
@@ -363,5 +394,14 @@ Rectangle {
         }
 
         onToggled: panel.snapEnabled = checked
+    }
+
+    TextButton {
+        anchors.right: snapCheck.left
+        anchors.rightMargin: 8
+        anchors.verticalCenter: snapCheck.verticalCenter
+        text: qsTr("Center")
+
+        onClicked: panel.centerNodes()
     }
 }
