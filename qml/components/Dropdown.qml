@@ -3,9 +3,6 @@ import QtQuick
 import QtQuick.Controls
 import ".."
 
-// Themed dropdown template: the app's shared ComboBox styling — colors,
-// paddings, indicator and popup. Model, selection state and handlers stay
-// at the usage site.
 ComboBox {
     id: control
 
@@ -52,30 +49,46 @@ ComboBox {
     popup: Popup {
         id: popup
 
+        // Resting position, just below the combobox.
+        readonly property real restY: control.height + 4
+
         implicitHeight: contentItem.implicitHeight + 8
-        // Clip so the height animation unfolds the list straight down and
-        // folds it away again, instead of spilling items outside the frame.
-        clip: true
         padding: 4
         width: control.width
-        y: control.height + 4
+        y: popup.restY
 
+        // Fade while sliding straight down into place. Only opacity and y
+        // are animated — never height — so the popup keeps its natural
+        // size from the first open on and no animation can leave it
+        // truncated.
         enter: Transition {
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.OutCubic
                 from: 0
-                property: "height"
-                to: popup.implicitHeight
+                property: "opacity"
+                to: 1
+            }
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+                from: popup.restY - 10
+                property: "y"
+                to: popup.restY
             }
         }
         exit: Transition {
             NumberAnimation {
                 duration: 140
                 easing.type: Easing.InQuad
-                from: popup.implicitHeight
-                property: "height"
+                property: "opacity"
                 to: 0
+            }
+            NumberAnimation {
+                duration: 140
+                easing.type: Easing.InQuad
+                property: "y"
+                to: popup.restY - 10
             }
         }
 

@@ -20,29 +20,41 @@ Menu {
     readonly property real restX: anchorItem ? anchorItem.x : 0
     readonly property real restY: anchorItem ? anchorItem.y + anchorItem.height : 0
 
-    // Clip so the height animation unfolds the menu straight down and
-    // folds it away again, instead of spilling items outside the frame.
     padding: 4
-    clip: true
     x: restX
     y: restY
 
+    // Fade while sliding straight down into place. Only opacity and y are
+    // animated — never height — so the popup keeps its natural size from
+    // the first open on and no animation can leave it truncated.
     enter: Transition {
         NumberAnimation {
             duration: 200
             easing.type: Easing.OutCubic
             from: 0
-            property: "height"
-            to: menu.implicitHeight
+            property: "opacity"
+            to: 1
+        }
+        NumberAnimation {
+            duration: 200
+            easing.type: Easing.OutCubic
+            from: menu.restY - 10
+            property: "y"
+            to: menu.restY
         }
     }
     exit: Transition {
         NumberAnimation {
             duration: 140
             easing.type: Easing.InQuad
-            from: menu.implicitHeight
-            property: "height"
+            property: "opacity"
             to: 0
+        }
+        NumberAnimation {
+            duration: 140
+            easing.type: Easing.InQuad
+            property: "y"
+            to: menu.restY - 10
         }
     }
 
@@ -52,6 +64,7 @@ Menu {
         color: Theme.surface1
         implicitWidth: 200
     }
+
     delegate: MenuItem {
         id: item
 

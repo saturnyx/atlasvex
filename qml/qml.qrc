@@ -5,6 +5,7 @@
         <file>AboutDialog.qml</file>
         <file>StatusBar.qml</file>
         <file>components/TextButton.qml</file>
+        <file>components/TextDialog.qml</file>
         <file>components/IconButton.qml</file>
         <file>components/DisplayOverlay.qml</file>
         <file>components/Dropdown.qml</file>

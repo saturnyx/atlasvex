@@ -3,13 +3,6 @@ import QtQuick.Controls
 import ".."
 import atlasvex
 
-// Floating V5 display screen over the brain panel.
-//
-// This overlay is a sibling of the pixel-art scene, never a child of it: the
-// scene renders into a 96x64 layer texture that is upscaled by an integer
-// zoom, and anything placed inside it inherits that grid. It is positioned
-// in the brain image's own canvas coordinates instead, and stays crisp at
-// every window size.
 Rectangle {
     id: overlay
 
@@ -19,9 +12,6 @@ Rectangle {
     property real brainZoom: 1
     readonly property real displayAspectRatio: 480 / 272
 
-    // The display engine streams the robot's frames to a BMP file on disk; a
-    // timer polls the frame sequence and swaps the Image source whenever a
-    // new frame lands (cache: false, so every URL change is a real reload).
     readonly property string frameUrl: "file://" + DisplayEngine.framePath()
     property int lastSeq: 0
     readonly property int screenHeight: Math.round(screenWidth / displayAspectRatio)
@@ -43,9 +33,6 @@ Rectangle {
         source: ""
     }
 
-    // Forwards clicks and drags to the robot program as display input.
-    // Coordinates are mapped from the (stretched) image into the
-    // display's native 480x272 space.
     MouseArea {
         id: touchArea
 

@@ -7,6 +7,7 @@ Pin 1.0 components/Pin.qml
 PopupMenu 1.0 components/PopupMenu.qml
 StatusBar 1.0 StatusBar.qml
 TextButton 1.0 components/TextButton.qml
+TextDialog 1.0 components/TextDialog.qml
 TitleBar 1.0 TitleBar.qml
 View 1.0 View.qml
 singleton Theme 1.0 Theme.qml
