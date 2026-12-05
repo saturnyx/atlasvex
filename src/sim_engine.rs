@@ -13,6 +13,11 @@ pub struct SimEngine;
 #[qobject(Singleton, ConvertToCamelCase)]
 impl SimEngine {
     #[qslot]
+    fn ipc_connected(&self) -> bool {
+        crate::sim::ipc_connected()
+    }
+
+    #[qslot]
     fn device_names(&self) -> Vec<String> {
         Devices::ALL
             .iter()

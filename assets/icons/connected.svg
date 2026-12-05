@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg version="1.1" width="32" height="28" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+<rect x="8" y="8" width="12" height="12" fill="#A1A1AA" />
+<rect x="0" y="12" width="8" height="4" fill="#A1A1AA" />
+<rect x="20" y="12" width="12" height="4" fill="#A1A1AA" />
+</svg>
