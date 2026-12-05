@@ -64,6 +64,14 @@ impl GraphEngine {
         }
     }
 
+    #[qslot]
+    fn set_slider_value(&mut self, id: i32, value: f64) {
+        let changed = lock_graph().set_slider_value(id, value);
+        if changed {
+            self.graph_changed();
+        }
+    }
+
     /// Connects an output port to an input port. Returns false for invalid
     /// or cycle-creating connections.
     #[qslot]

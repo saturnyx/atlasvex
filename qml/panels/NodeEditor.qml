@@ -58,11 +58,11 @@ Rectangle {
             const item = nodeItems[data.id];
             const x = item ? item.x : data.x;
             const y = item ? item.y : data.y;
-            const width = item ? item.width : nodeWidth;
-            const height = item ? item.height : Math.ceil((
+            const width = item ? item.width : data.kind === "display" ? 320 : nodeWidth;
+            const height = item ? item.height : data.kind === "display" ? 320 : Math.ceil((
                 (data.kind === "snapshot" || data.kind === "command" ? 42 : nodeHeaderHeight)
                 + nodeBodyTop
-                + Math.max(data.inputs.length, data.outputs.length, 1) * portRowHeight
+                + Math.max(data.inputs.length, data.outputs.length, data.kind === "slider" ? 3 : 1) * portRowHeight
                 + 8
             ) / grid) * grid;
             left = Math.min(left, x);
@@ -219,6 +219,16 @@ Rectangle {
                 text: qsTr("Divide")
 
                 onTriggered: panel.addNodeAt("divide")
+            }
+            Action {
+                text: qsTr("Slider")
+
+                onTriggered: panel.addNodeAt("slider")
+            }
+            Action {
+                text: qsTr("Display")
+
+                onTriggered: panel.addNodeAt("display")
             }
         }
     }

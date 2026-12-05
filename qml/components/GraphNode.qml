@@ -18,7 +18,10 @@ Rectangle {
 
     readonly property bool deviceNode: nodeData.kind === "snapshot" || nodeData.kind === "command"
     readonly property bool numberNode: nodeData.kind === "number"
+    readonly property bool sliderNode: nodeData.kind === "slider"
+    readonly property bool displayNode: nodeData.kind === "display"
     readonly property int headerHeight: deviceNode ? 42 : editor.nodeHeaderHeight
+    readonly property int nodeWidth: displayNode ? 320 : editor.nodeWidth
 
     function portY(index) {
         return node.headerHeight + node.editor.nodeBodyTop
@@ -28,11 +31,11 @@ Rectangle {
     border.color: Theme.outline
     border.width: 1
     color: Theme.surface1
-    height: Math.ceil((node.headerHeight
+    height: node.displayNode ? 320 : Math.ceil((node.headerHeight
             + node.editor.nodeBodyTop
-            + Math.max(nodeData.inputs.length, nodeData.outputs.length, 1) * node.editor.portRowHeight
+            + Math.max(nodeData.inputs.length, nodeData.outputs.length, node.sliderNode ? 3 : 1) * node.editor.portRowHeight
             + 8) / node.editor.grid) * node.editor.grid
-    width: node.editor.nodeWidth
+    width: node.nodeWidth
 
     Component.onCompleted: node.editor.nodeItems[nodeData.id] = node
     Component.onDestruction: delete node.editor.nodeItems[nodeData.id]
@@ -135,6 +138,43 @@ Rectangle {
         }
     }
 
+    ThemeSlider {
+        id: sliderControl
+
+        property bool changedWhilePressed: false
+
+        from: node.nodeData.inputs.length > 0 ? node.nodeData.inputs[0].value : 0
+        height: node.editor.portRowHeight
+        to: node.nodeData.inputs.length > 1 ? node.nodeData.inputs[1].value : 1
+        value: node.nodeData.outputs.length > 0 ? node.nodeData.outputs[0].value : 0.5
+        visible: node.sliderNode
+        width: node.width - 24
+        x: 12
+        y: node.portY(2) - height / 2
+
+        onMoved: changedWhilePressed = true
+        onPressedChanged: {
+            if (!pressed && changedWhilePressed) {
+                changedWhilePressed = false;
+                GraphEngine.setSliderValue(node.nodeData.id, value);
+            }
+        }
+    }
+
+    Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        color: Theme.text
+        elide: Text.ElideRight
+        font.pixelSize: 48
+        horizontalAlignment: Text.AlignHCenter
+        text: node.nodeData.inputs.length > 0
+              ? node.editor.fmt(node.nodeData.inputs[0].value)
+              : ""
+        visible: node.displayNode
+        width: node.width - 32
+        y: node.headerHeight + (node.height - node.headerHeight - height) / 2
+    }
+
     Repeater {
         model: node.nodeData.inputs
 
@@ -215,7 +255,10 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.textMuted
             font.pixelSize: 10
-            text: output.modelData.name + " = " + node.editor.fmt(output.modelData.value)
+            text: output.modelData.name + " = "
+                  + node.editor.fmt(node.sliderNode && output.index === 0
+                                    ? sliderControl.value
+                                    : output.modelData.value)
             visible: !node.numberNode
         }
         Rectangle {

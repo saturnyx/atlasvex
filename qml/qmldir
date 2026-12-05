@@ -9,6 +9,7 @@ Pin 1.0 components/Pin.qml
 PopupMenu 1.0 components/PopupMenu.qml
 StatusBar 1.0 StatusBar.qml
 TextButton 1.0 components/TextButton.qml
+ThemeSlider 1.0 components/ThemeSlider.qml
 TextDialog 1.0 components/TextDialog.qml
 TitleBar 1.0 TitleBar.qml
 View 1.0 View.qml

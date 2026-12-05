@@ -44,6 +44,8 @@ pub enum NodeKind {
     Subtract,
     Multiply,
     Divide,
+    Slider,
+    Display,
 }
 
 impl NodeKind {
@@ -56,6 +58,8 @@ impl NodeKind {
             Self::Subtract => "subtract",
             Self::Multiply => "multiply",
             Self::Divide => "divide",
+            Self::Slider => "slider",
+            Self::Display => "display",
         }
     }
 
@@ -69,6 +73,8 @@ impl NodeKind {
             Self::Subtract => "Subtract",
             Self::Multiply => "Multiply",
             Self::Divide => "Divide",
+            Self::Slider => "Slider",
+            Self::Display => "Display",
         }
     }
 
@@ -77,7 +83,12 @@ impl NodeKind {
             Self::DeviceSnapshot { port, .. } => format!("Port {port} · Readings"),
             Self::DeviceCommand { port, .. } => format!("Port {port} · Commands"),
             Self::Number { .. } => "constant".to_owned(),
-            Self::Add | Self::Subtract | Self::Multiply | Self::Divide => String::new(),
+            Self::Add
+            | Self::Subtract
+            | Self::Multiply
+            | Self::Divide
+            | Self::Slider
+            | Self::Display => String::new(),
         }
     }
 
@@ -85,6 +96,8 @@ impl NodeKind {
         match self {
             Self::DeviceSnapshot { device, .. } => Devices::ALL[*device].snapshot_ports(),
             Self::Add | Self::Subtract | Self::Multiply | Self::Divide => &["a", "b"],
+            Self::Slider => &["min", "max"],
+            Self::Display => &["value"],
             Self::DeviceCommand { .. } | Self::Number { .. } => &[],
         }
     }
@@ -94,7 +107,8 @@ impl NodeKind {
             Self::DeviceCommand { device, .. } => Devices::ALL[*device].command_ports(),
             Self::Number { .. } => &["value"],
             Self::Add | Self::Subtract | Self::Multiply | Self::Divide => &["result"],
-            Self::DeviceSnapshot { .. } => &[],
+            Self::Slider => &["value"],
+            Self::DeviceSnapshot { .. } | Self::Display => &[],
         }
     }
 }
@@ -178,5 +192,42 @@ mod tests {
         let second = graph.add_math_node("add", 0.0, 0.0).expect("second");
         assert!(graph.connect_ports(first, 0, second, 0));
         assert!(!graph.connect_ports(second, 0, first, 0));
+    }
+
+    #[test]
+    fn slider_outputs_clamped_value_from_min_max_inputs() {
+        let mut graph = NodeGraph::default();
+        let min = graph.add_math_node("number", 0.0, 0.0).expect("min node");
+        let max = graph.add_math_node("number", 0.0, 0.0).expect("max node");
+        let slider = graph
+            .add_math_node("slider", 0.0, 0.0)
+            .expect("slider node");
+        assert!(graph.set_node_number(min, 2.0));
+        assert!(graph.set_node_number(max, 8.0));
+        assert!(graph.connect_ports(min, 0, slider, 0));
+        assert!(graph.connect_ports(max, 0, slider, 1));
+
+        assert!(graph.set_slider_value(slider, 6.0));
+        let index = NodeIndex::new(slider as usize);
+        assert_eq!(graph.graph[index].output_values[0], 6.0);
+
+        assert!(graph.set_slider_value(slider, 10.0));
+        assert_eq!(graph.graph[index].output_values[0], 8.0);
+    }
+
+    #[test]
+    fn display_node_receives_connected_number_input() {
+        let mut graph = NodeGraph::default();
+        let number = graph
+            .add_math_node("number", 0.0, 0.0)
+            .expect("number node");
+        let display = graph
+            .add_math_node("display", 0.0, 0.0)
+            .expect("display node");
+        assert!(graph.set_node_number(number, 42.0));
+        assert!(graph.connect_ports(number, 0, display, 0));
+
+        let index = NodeIndex::new(display as usize);
+        assert_eq!(graph.graph[index].input_values[0], 42.0);
     }
 }

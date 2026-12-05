@@ -7,8 +7,8 @@ use super::{NodeGraph, NodeKind};
 impl NodeGraph {
     /// Recomputes port values in topological order: command nodes source the
     /// values pushed by [`NodeGraph::push_commands`], math nodes combine
-    /// their inputs, and the values that arrive at a snapshot node's inputs
-    /// are the readings the sim publishes. Unconnected inputs keep their
+    /// their inputs, slider nodes clamp their values to their input range,
+    /// and snapshot nodes collect readings. Unconnected inputs keep their
     /// current value, which starts at the device's default.
     pub fn evaluate(&mut self) {
         let Ok(order) = toposort(&self.graph, None) else {
@@ -38,12 +38,16 @@ impl NodeGraph {
             );
             let outputs = match &node.kind {
                 NodeKind::DeviceCommand { .. } => None,
-                NodeKind::DeviceSnapshot { .. } => Some(Vec::new()),
+                NodeKind::DeviceSnapshot { .. } | NodeKind::Display => Some(Vec::new()),
                 NodeKind::Number { value } => Some(vec![finite(*value)]),
                 NodeKind::Add => Some(vec![finite(a + b)]),
                 NodeKind::Subtract => Some(vec![finite(a - b)]),
                 NodeKind::Multiply => Some(vec![finite(a * b)]),
                 NodeKind::Divide => Some(vec![if b == 0.0 { 0.0 } else { finite(a / b) }]),
+                NodeKind::Slider => {
+                    let value = node.output_values.first().copied().unwrap_or(a);
+                    Some(vec![finite(value.clamp(a.min(b), a.max(b)))])
+                }
             };
 
             if let Some(target) = self.graph.node_weight_mut(index) {

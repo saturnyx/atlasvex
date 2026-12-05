@@ -18,6 +18,8 @@ impl NodeGraph {
             "subtract" => NodeKind::Subtract,
             "multiply" => NodeKind::Multiply,
             "divide" => NodeKind::Divide,
+            "slider" => NodeKind::Slider,
+            "display" => NodeKind::Display,
             _ => return None,
         };
         let id = self.add_node(kind, x, y);
@@ -62,6 +64,24 @@ impl NodeGraph {
             return false;
         };
         *slot = value;
+        self.evaluate();
+        true
+    }
+
+    pub fn set_slider_value(&mut self, id: i32, value: f64) -> bool {
+        let Some(node) = self
+            .node_index(id)
+            .and_then(|index| self.graph.node_weight_mut(index))
+        else {
+            return false;
+        };
+        if node.kind != NodeKind::Slider {
+            return false;
+        }
+        let Some(output) = node.output_values.first_mut() else {
+            return false;
+        };
+        *output = value;
         self.evaluate();
         true
     }
@@ -143,6 +163,7 @@ impl NodeGraph {
             NodeKind::DeviceSnapshot { device, .. } => {
                 device_nodes::snapshot_values(Devices::ALL[*device])
             }
+            NodeKind::Slider => vec![0.0, 1.0],
             _ => Vec::new(),
         };
         let input_count = kind.input_names().len();
@@ -153,6 +174,7 @@ impl NodeGraph {
             NodeKind::DeviceCommand { device, .. } => {
                 device_nodes::command_values(Devices::ALL[*device])
             }
+            NodeKind::Slider => vec![0.5],
             _ => Vec::new(),
         };
         let output_count = kind.output_names().len();
