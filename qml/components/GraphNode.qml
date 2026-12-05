@@ -28,8 +28,6 @@ Rectangle {
             + index * node.editor.portRowHeight + node.editor.portRowHeight / 2;
     }
 
-    border.color: Theme.outline
-    border.width: 1
     color: Theme.surface1
     height: node.displayNode ? 320 : Math.ceil((node.headerHeight
             + node.editor.nodeBodyTop
@@ -39,6 +37,14 @@ Rectangle {
 
     Component.onCompleted: node.editor.nodeItems[nodeData.id] = node
     Component.onDestruction: delete node.editor.nodeItems[nodeData.id]
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -1
+        border.color: Theme.outline
+        border.width: 1
+        color: "transparent"
+    }
 
     MouseArea {
         id: dragArea
@@ -110,7 +116,7 @@ Rectangle {
         border.color: Theme.outline
         border.width: 1
         color: Theme.bg
-        height: node.editor.portRowHeight - 4
+        height: 28
         visible: node.numberNode
         width: parent.width - 42
         x: 10
@@ -120,9 +126,11 @@ Rectangle {
             id: numberInput
 
             anchors.fill: parent
-            anchors.margins: 3
+            anchors.margins: 8
             color: Theme.text
-            font.pixelSize: 11
+            font.pixelSize: 12
+            selectionColor:Theme.text
+            selectedTextColor: Theme.bg
             selectByMouse: true
             text: node.editor.fmt(node.nodeData.value)
             validator: DoubleValidator {

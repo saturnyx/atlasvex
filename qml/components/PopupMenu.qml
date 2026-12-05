@@ -80,7 +80,7 @@ Menu {
         rightPadding: 12
 
         background: Rectangle {
-            color: item.highlighted ? Theme.surface2 : "transparent"
+            color: item.highlighted ? Theme.surface2 : Theme.surface1
 
             Behavior on color {
                 ColorAnimation {
