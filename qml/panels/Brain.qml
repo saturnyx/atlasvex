@@ -28,8 +28,8 @@ Rectangle {
         syncSimEngine();
     }
 
-    // Publishes the full port-to-device mapping to the sim engine as
-    // parallel arrays of checked port numbers and device indexes.
+    // Publishes the full port-to-device mapping to the sim and graph engines
+    // as parallel arrays of checked port numbers and device indexes.
     function syncSimEngine() {
         const ports = [];
         const devices = [];
@@ -40,6 +40,7 @@ Rectangle {
             devices.push(portDevices[entry.number]);
         }
         SimEngine.setPorts(ports, devices);
+        GraphEngine.setDevices(ports, devices);
     }
 
     // Rebuilds checkedEntries from the pin models: top pins (upside-down

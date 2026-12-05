@@ -13,21 +13,27 @@ Menu {
 
     // Item to rest against: the menu opens below its bottom edge, left-aligned
     // with it. The usage site sets it; open/close handling stay at the usage
-    // site.
+    // site. Submenus leave placement to their parent menu.
     property Item anchorItem: null
+    property bool isSubmenu: false
 
     // Resting position, below the anchor item.
     readonly property real restX: anchorItem ? anchorItem.x : 0
     readonly property real restY: anchorItem ? anchorItem.y + anchorItem.height : 0
 
     padding: 4
-    x: restX
-    y: restY
+
+    onAboutToShow: {
+        if (!isSubmenu) {
+            x = restX;
+            y = restY;
+        }
+    }
 
     // Fade while sliding straight down into place. Only opacity and y are
     // animated — never height — so the popup keeps its natural size from
     // the first open on and no animation can leave it truncated.
-    enter: Transition {
+    property Transition anchoredEnter: Transition {
         NumberAnimation {
             duration: 200
             easing.type: Easing.OutCubic
@@ -43,7 +49,7 @@ Menu {
             to: menu.restY
         }
     }
-    exit: Transition {
+    property Transition anchoredExit: Transition {
         NumberAnimation {
             duration: 140
             easing.type: Easing.InQuad
@@ -57,6 +63,8 @@ Menu {
             to: menu.restY - 10
         }
     }
+    enter: isSubmenu ? null : anchoredEnter
+    exit: isSubmenu ? null : anchoredExit
 
     background: Rectangle {
         border.color: Theme.outline

@@ -1,5 +1,7 @@
 mod devices;
 mod display;
+mod graph_engine;
+mod node_graph;
 mod sim;
 mod sim_engine;
 
@@ -32,6 +34,7 @@ fn main() -> std::io::Result<()> {
         app.application_name("Atlasvex")
             .register::<SimEngine>()
             .register::<display::DisplayEngine>()
+            .register::<graph_engine::GraphEngine>()
             .load_qml_from_file("qrc:/atlasvex/Main.qml")
             .run()
     };

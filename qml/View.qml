@@ -7,8 +7,7 @@ SwipeView {
     anchors.fill: parent
     interactive: false
 
-    Rectangle {
-        color: "#000000"
+    NodeEditorPanel {
     }
     BrainPanel {
     }

@@ -3,18 +3,12 @@ import QtQuick
 import QtQuick.Controls
 import ".."
 
-// Themed dialog template for showing text: title header, scrollable body
-// and a Close button. Set title and text at the usage site; long text
-// scrolls once the body exceeds maxBodyHeight. The dialog slides up from
-// the bottom edge when opened.
+// Basic themed dialog shell. Usage sites provide and size their own body
+// content; layout and scrolling belong to the caller.
 Dialog {
     id: dialog
 
-    // Body text.
-    property alias text: body.text
-
-    // Largest height of the body before it starts scrolling.
-    property int maxBodyHeight: 260
+    default property alias bodyContent: body.data
 
     property real yTarget: parent.height
 
@@ -40,24 +34,11 @@ Dialog {
         border.width: 1
         color: Theme.surface1
     }
-    contentItem: TextArea {
+    contentItem: Item {
         id: body
 
-        bottomPadding: 20
-        color: Theme.textMuted
-        font.pixelSize: 13
-        // Clamp the body height so long text scrolls instead of growing
-        // the dialog; short text keeps the dialog content-sized.
-        implicitHeight: Math.min(contentHeight + topPadding + bottomPadding, dialog.maxBodyHeight)
-        leftPadding: 20
-        readOnly: true
-        rightPadding: 20
-        topPadding: 0
-        wrapMode: TextArea.Wrap
-
-        background: Rectangle {
-            color: Theme.surface1
-        }
+        implicitHeight: childrenRect.height
+        implicitWidth: childrenRect.width
     }
     enter: Transition {
         NumberAnimation {

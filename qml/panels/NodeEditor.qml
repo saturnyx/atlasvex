@@ -1,0 +1,367 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import ".."
+import "../components"
+import atlasvex
+
+Rectangle {
+    id: panel
+
+    // Geometry shared between the node cards, the edge canvas and port hit
+    // testing, in content pixels.
+    readonly property int grid: 20
+    readonly property int nodeWidth: 180
+    readonly property int nodeHeaderHeight: 32
+    readonly property int nodeBodyTop: 8
+    readonly property int portRowHeight: 22
+    readonly property int portRadius: 5
+
+    property bool snapEnabled: true
+
+    property var nodesData: []
+    property var edgesData: []
+    property point spawnPosition: Qt.point(0, 0)
+    // Connection being dragged: { fromNode, fromPort, from, pos }.
+    property var pending: null
+    // Input port currently under a dragged connection, for highlighting.
+    property var hoverTarget: null
+
+    // Live node items by id, so edge endpoints track drags.
+    property var nodeItems: ({})
+
+    // Content item for mapping mouse positions into canvas coordinates, and
+    // the edge canvas node cards repaint while dragged.
+    readonly property alias canvas: canvasArea
+    readonly property alias edgeLayer: edgesCanvas
+
+    function snap(value) {
+        return snapEnabled ? Math.round(value / grid) * grid : value;
+    }
+
+    function fmt(value) {
+        return (Math.round(value * 100) / 100).toString();
+    }
+
+    function isConnected(nodeId, inputPort) {
+        return edgesData.some(edge => edge.to === nodeId && edge.toPort === inputPort);
+    }
+
+    function inputPortPos(nodeId, port) {
+        const item = nodeItems[nodeId];
+        if (!item) return null;
+        return Qt.point(item.x, item.y + nodeHeaderHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+    }
+    function outputPortPos(nodeId, port) {
+        const item = nodeItems[nodeId];
+        if (!item) return null;
+        return Qt.point(item.x + nodeWidth, item.y + nodeHeaderHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
+    }
+
+    // Nearest input port within snap distance of pos, excluding the
+    // connection's source node.
+    function findInputPort(pos, excludeNode) {
+        let best = null;
+        let bestDist = 14;
+        for (const node of nodesData) {
+            if (node.id === excludeNode)
+                continue;
+            for (let i = 0; i < node.inputs.length; ++i) {
+                const p = inputPortPos(node.id, i);
+                if (!p) continue;
+                const dist = Math.hypot(p.x - pos.x, p.y - pos.y);
+                if (dist <= bestDist) {
+                    bestDist = dist;
+                    best = {
+                        node: node.id,
+                        port: i
+                    };
+                }
+            }
+        }
+        return best;
+    }
+
+    // Snaps a dropped node to the grid and commits its position.
+    function snapNode(item) {
+        item.x = snap(item.x);
+        item.y = snap(item.y);
+        GraphEngine.setNodePosition(item.nodeData.id, item.x, item.y);
+    }
+
+    function addNodeAt(kind) {
+        GraphEngine.addNode(kind, snap(spawnPosition.x), snap(spawnPosition.y));
+    }
+
+    function startConnection(fromNode, fromPort) {
+        const from = outputPortPos(fromNode, fromPort);
+        if (!from) return;
+        pending = {
+            fromNode: fromNode,
+            fromPort: fromPort,
+            from: from,
+            pos: from
+        };
+        hoverTarget = null;
+        edgesCanvas.requestPaint();
+    }
+    function moveConnection(pos) {
+        if (!pending) return;
+        pending.pos = pos;
+        hoverTarget = findInputPort(pos, pending.fromNode);
+        edgesCanvas.requestPaint();
+    }
+    function endConnection(pos) {
+        if (!pending) return;
+        const target = hoverTarget || findInputPort(pos, pending.fromNode);
+        const fromNode = pending.fromNode;
+        const fromPort = pending.fromPort;
+        pending = null;
+        hoverTarget = null;
+        edgesCanvas.requestPaint();
+        if (target && target.node !== fromNode)
+            GraphEngine.connectPorts(fromNode, fromPort, target.node, target.port);
+    }
+
+    function drawEdge(ctx, a, b) {
+        const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y);
+        ctx.stroke();
+    }
+
+    function reload() {
+        nodesData = JSON.parse(GraphEngine.nodesJson()).nodes;
+        edgesData = JSON.parse(GraphEngine.edgesJson()).edges;
+        edgesCanvas.requestPaint();
+    }
+
+    Component.onCompleted: reload()
+    Connections {
+        target: GraphEngine
+
+        function onGraphChanged() {
+            panel.reload();
+        }
+    }
+
+    Item {
+        id: contextAnchor
+
+        height: 0
+        visible: false
+        width: 0
+    }
+    PopupMenu {
+        id: canvasMenu
+
+        anchorItem: contextAnchor
+
+        PopupMenu {
+            isSubmenu: true
+            title: qsTr("Add")
+
+            Action {
+                text: qsTr("Number")
+
+                onTriggered: panel.addNodeAt("number")
+            }
+            Action {
+                text: qsTr("Add")
+
+                onTriggered: panel.addNodeAt("add")
+            }
+            Action {
+                text: qsTr("Subtract")
+
+                onTriggered: panel.addNodeAt("subtract")
+            }
+            Action {
+                text: qsTr("Multiply")
+
+                onTriggered: panel.addNodeAt("multiply")
+            }
+            Action {
+                text: qsTr("Divide")
+
+                onTriggered: panel.addNodeAt("divide")
+            }
+        }
+    }
+
+    color: Theme.bg
+
+    Flickable {
+        id: flick
+
+        anchors.fill: parent
+        clip: true
+        contentHeight: 2000
+        contentWidth: 2600
+        // Left-drag must never move the view: panning is handled by panArea
+        // below on the middle mouse button only.
+        interactive: false
+
+        Item {
+            id: canvasArea
+
+            width: flick.contentWidth
+            height: flick.contentHeight
+
+            Canvas {
+                id: gridCanvas
+
+                anchors.fill: parent
+
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = Qt.rgba(Theme.outline.r, Theme.outline.g, Theme.outline.b, 0.55);
+                    ctx.beginPath();
+                    for (let x = 0.5; x < width; x += panel.grid) {
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, height);
+                    }
+                    for (let y = 0.5; y < height; y += panel.grid) {
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(width, y);
+                    }
+                    ctx.stroke();
+                }
+            }
+            Canvas {
+                id: edgesCanvas
+
+                anchors.fill: parent
+
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = "round";
+                    ctx.strokeStyle = Theme.textMuted;
+                    for (const edge of panel.edgesData) {
+                        const a = panel.outputPortPos(edge.from, edge.fromPort);
+                        const b = panel.inputPortPos(edge.to, edge.toPort);
+                        if (a && b)
+                            panel.drawEdge(ctx, a, b);
+                    }
+                    if (panel.pending) {
+                        // While a valid input port is in range, the line
+                        // snaps to it and lights up.
+                        const target = panel.hoverTarget
+                            && panel.inputPortPos(panel.hoverTarget.node, panel.hoverTarget.port);
+                        if (target) {
+                            ctx.strokeStyle = Theme.text;
+                            panel.drawEdge(ctx, panel.pending.from, target);
+                        } else {
+                            ctx.setLineDash([4, 4]);
+                            ctx.strokeStyle = Theme.textMuted;
+                            panel.drawEdge(ctx, panel.pending.from, panel.pending.pos);
+                            ctx.setLineDash([]);
+                        }
+                    }
+                }
+            }
+
+            MouseArea {
+                id: contextArea
+
+                acceptedButtons: Qt.RightButton
+                anchors.fill: parent
+
+                onPressed: mouse => {
+                    panel.spawnPosition = contextArea.mapToItem(canvasArea, mouse.x, mouse.y);
+                    const menuPosition = contextArea.mapToItem(panel, mouse.x, mouse.y);
+                    contextAnchor.x = menuPosition.x;
+                    contextAnchor.y = menuPosition.y;
+                    canvasMenu.open();
+                }
+            }
+
+            // Middle-drag panning of the canvas. The pointer is tracked in
+            // viewport coordinates: panning moves the content (and this
+            // MouseArea with it) under the cursor, so raw content
+            // coordinates would feed every pan step back into the next one.
+            MouseArea {
+                id: panArea
+
+                anchors.fill: parent
+                acceptedButtons: Qt.MiddleButton
+
+                property point lastPos
+
+                onPressed: mouse => lastPos = Qt.point(mouse.x - flick.contentX, mouse.y - flick.contentY)
+                onPositionChanged: mouse => {
+                    if (!pressed) return;
+                    const pos = Qt.point(mouse.x - flick.contentX, mouse.y - flick.contentY);
+                    flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, flick.contentX - (pos.x - lastPos.x)));
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, flick.contentY - (pos.y - lastPos.y)));
+                    lastPos = pos;
+                }
+            }
+            Repeater {
+                model: panel.nodesData
+
+                delegate: GraphNode {
+                    required property var modelData
+
+                    editor: panel
+                    nodeData: modelData
+                    x: modelData.x
+                    y: modelData.y
+                }
+            }
+        }
+    }
+
+    Label {
+        anchors.centerIn: parent
+        color: Theme.textMuted
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignHCenter
+        text: qsTr("No nodes yet.\nCheck pins in the Brain view or right-click to add nodes.")
+        visible: panel.nodesData.length === 0
+    }
+
+    CheckBox {
+        id: snapCheck
+
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        anchors.right: parent.right
+        checked: true
+        text: qsTr("Snap to grid")
+
+        contentItem: Label {
+            color: Theme.textMuted
+            font.pixelSize: 12
+            leftPadding: snapCheck.indicator.width + snapCheck.spacing
+            text: snapCheck.text
+            verticalAlignment: Text.AlignVCenter
+        }
+        indicator: Rectangle {
+            implicitHeight: 16
+            implicitWidth: 16
+            radius: 3
+            border.color: snapCheck.hovered ? Theme.textMuted : Theme.outline
+            border.width: 1
+            color: snapCheck.pressed ? Theme.surface2 : Theme.surface1
+            x: snapCheck.leftPadding
+            y: parent.height / 2 - height / 2
+
+            Rectangle {
+                anchors.centerIn: parent
+                color: Theme.text
+                height: 8
+                radius: 2
+                visible: snapCheck.checked
+                width: 8
+            }
+        }
+
+        onToggled: panel.snapEnabled = checked
+    }
+}

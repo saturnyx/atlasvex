@@ -1,6 +1,48 @@
+import QtQuick
+import QtQuick.Controls
+
 TextDialog {
     id: aboutDialog
 
-    text: qsTr("Version 0.1.0\n\nAtlasvex node-based application.\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe\n uhuhfefefefef\nufheufhuehueffe\nfuhefuhefe")
     title: qsTr("Atlasvex")
+
+    Text {
+        id: versionText
+
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        anchors.top: parent.top
+        color: Theme.textMuted
+        font.pixelSize: 13
+        text: "Version 0.1.0"
+        wrapMode: Text.WordWrap
+        width: parent.width - 40
+    }
+
+    Flickable {
+        id: aboutContent
+
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        anchors.top: versionText.bottom
+        anchors.topMargin: 8
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        contentHeight: aboutText.implicitHeight
+        contentWidth: width
+        height: 260
+        width: parent.width - 40
+
+        Text {
+            id: aboutText
+
+            color: Theme.textMuted
+            font.pixelSize: 13
+            text: qsTr("Licensed under GPL-v3\n\nSpecial thanks to Vexide and its contributors for developing the roboscope-ipc project which Atlasvex is based on.")
+            wrapMode: Text.WordWrap
+            width: aboutContent.width
+        }
+
+        ScrollBar.vertical: ScrollBar {}
+    }
 }
