@@ -22,6 +22,7 @@ ApplicationWindow {
 
         onAboutRequested: aboutDialog.open()
         onPageSelected: index => view.currentIndex = index
+        onReadmeRequested: readmeDialog.open()
     }
 
     FontLoader {
@@ -54,5 +55,8 @@ ApplicationWindow {
     }
     AboutDialog {
         id: aboutDialog
+    }
+    ReadmeDialog {
+        id: readmeDialog
     }
 }

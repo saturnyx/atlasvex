@@ -8,6 +8,7 @@ Rectangle {
 
     signal aboutRequested
     signal pageSelected(int index)
+    signal readmeRequested
 
     color: Theme.surface1
     height: 40
@@ -106,6 +107,12 @@ Rectangle {
             text: qsTr("About")
 
             onTriggered: bar.aboutRequested()
+        }
+        Action {
+            icon.source: Qt.resolvedUrl("assets/icons/readme.svg")
+            text: qsTr("Readme")
+
+            onTriggered: bar.readmeRequested()
         }
         Action {
             icon.source: Qt.resolvedUrl("assets/icons/cross.svg")

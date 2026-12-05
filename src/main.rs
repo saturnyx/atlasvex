@@ -1,7 +1,9 @@
+mod app_info;
 mod devices;
 mod display;
 mod graph_engine;
 mod node_graph;
+mod readme;
 mod sim;
 mod sim_engine;
 
@@ -32,9 +34,11 @@ fn main() -> std::io::Result<()> {
 
         let mut app = QApp::new();
         app.application_name("Atlasvex")
+            .register::<app_info::AppInfo>()
             .register::<SimEngine>()
             .register::<display::DisplayEngine>()
             .register::<graph_engine::GraphEngine>()
+            .register::<readme::ReadmeEngine>()
             .load_qml_from_file("qrc:/atlasvex/Main.qml")
             .run()
     };

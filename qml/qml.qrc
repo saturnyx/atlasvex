@@ -3,6 +3,7 @@
         <file>Main.qml</file>
         <file>qmldir</file>
         <file>AboutDialog.qml</file>
+        <file>ReadmeDialog.qml</file>
         <file>StatusBar.qml</file>
         <file>components/TextButton.qml</file>
         <file>components/TextDialog.qml</file>
@@ -21,6 +22,7 @@
         <file alias="assets/icons/field.svg">../assets/icons/field.svg</file>
         <file alias="assets/icons/brain.svg">../assets/icons/brain.svg</file>
         <file alias="assets/icons/question.svg">../assets/icons/question.svg</file>
+        <file alias="assets/icons/readme.svg">../assets/icons/readme.svg</file>
         <file alias="assets/icons/cross.svg">../assets/icons/cross.svg</file>
         <file alias="assets/illustrations/brain.png">../assets/illustrations/brain.png</file>
         <file alias="assets/illustrations/pin.png">../assets/illustrations/pin.png</file>

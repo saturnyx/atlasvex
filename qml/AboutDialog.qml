@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import atlasvex
 
 TextDialog {
     id: aboutDialog
@@ -14,7 +15,7 @@ TextDialog {
         anchors.top: parent.top
         color: Theme.textMuted
         font.pixelSize: 13
-        text: "Version 0.1.0"
+        text: qsTr("Version %1").arg(AppInfo.version())
         wrapMode: Text.WordWrap
         width: parent.width - 40
     }

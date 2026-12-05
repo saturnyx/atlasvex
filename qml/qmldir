@@ -1,4 +1,5 @@
 AboutDialog 1.0 AboutDialog.qml
+ReadmeDialog 1.0 ReadmeDialog.qml
 BrainPanel 1.0 panels/Brain.qml
 DisplayOverlay 1.0 components/DisplayOverlay.qml
 Dropdown 1.0 components/Dropdown.qml
