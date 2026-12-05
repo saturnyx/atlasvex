@@ -56,6 +56,8 @@ Rectangle {
         let bottom = -Infinity;
         for (const data of nodesData) {
             const item = nodeItems[data.id];
+            const x = item ? item.x : data.x;
+            const y = item ? item.y : data.y;
             const width = item ? item.width : nodeWidth;
             const height = item ? item.height : Math.ceil((
                 (data.kind === "snapshot" || data.kind === "command" ? 42 : nodeHeaderHeight)
@@ -63,10 +65,10 @@ Rectangle {
                 + Math.max(data.inputs.length, data.outputs.length, 1) * portRowHeight
                 + 8
             ) / grid) * grid;
-            left = Math.min(left, data.x);
-            top = Math.min(top, data.y);
-            right = Math.max(right, data.x + width);
-            bottom = Math.max(bottom, data.y + height);
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            right = Math.max(right, x + width);
+            bottom = Math.max(bottom, y + height);
         }
 
         flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, (left + right - flick.width) / 2));
