@@ -21,6 +21,7 @@ impl NodeGraph {
             "subtract" => NodeKind::Subtract,
             "multiply" => NodeKind::Multiply,
             "divide" => NodeKind::Divide,
+            "clamp" => NodeKind::Clamp,
             "slider" => NodeKind::Slider,
             "display" => NodeKind::Display,
             "number_to_percentage" => NodeKind::NumberToPercentage,

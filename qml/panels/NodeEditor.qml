@@ -304,6 +304,11 @@ Rectangle {
 
                     onTriggered: panel.addNodeAt("divide")
                 }
+                Action {
+                    text: qsTr("Clamp")
+
+                    onTriggered: panel.addNodeAt("clamp")
+                }
             }
             PopupMenu {
                 isSubmenu: true

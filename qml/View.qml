@@ -4,7 +4,7 @@ import QtQuick.Controls
 Item {
     id: view
 
-    property int currentIndex: 0
+    property int currentIndex: 1
     property real pagePosition: currentIndex
 
     anchors.fill: parent

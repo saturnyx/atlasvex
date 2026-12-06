@@ -32,9 +32,10 @@ impl NodeGraph {
                 }
             }
 
-            let (a, b) = (
+            let (a, b, c) = (
                 inputs.first().copied().unwrap_or(0.0),
                 inputs.get(1).copied().unwrap_or(0.0),
+                inputs.get(2).copied().unwrap_or(0.0),
             );
             let outputs = match &node.kind {
                 NodeKind::DeviceCommand { .. }
@@ -47,6 +48,7 @@ impl NodeGraph {
                 NodeKind::Subtract => Some(vec![finite(a - b)]),
                 NodeKind::Multiply => Some(vec![finite(a * b)]),
                 NodeKind::Divide => Some(vec![if b == 0.0 { 0.0 } else { finite(a / b) }]),
+                NodeKind::Clamp => Some(vec![finite(safe_clamp(b, a, c))]),
                 NodeKind::Slider => {
                     let value = node.output_values.first().copied().unwrap_or(a);
                     Some(vec![finite(value.clamp(a.min(b), a.max(b)))])
@@ -72,4 +74,13 @@ impl NodeGraph {
 
 fn finite(value: f64) -> f64 {
     if value.is_finite() { value } else { 0.0 }
+}
+
+fn safe_clamp(x: f64, lo: f64, hi: f64) -> f64 {
+    // Treat NaN bounds as "unbounded" on that side
+    let lo = if lo.is_nan() { f64::NEG_INFINITY } else { lo };
+    let hi = if hi.is_nan() { f64::INFINITY } else { hi };
+    // Guard against inverted bounds (e.g. from floating-point rounding)
+    let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
+    x.clamp(lo, hi)
 }

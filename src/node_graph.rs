@@ -89,6 +89,7 @@ pub enum NodeKind {
     GearsetToNumber,
     NumberToBrakeMode,
     BrakeModeToNumber,
+    Clamp,
 }
 
 impl NodeKind {
@@ -112,6 +113,7 @@ impl NodeKind {
             Self::GearsetToNumber => "gearset_to_number",
             Self::NumberToBrakeMode => "number_to_brake_mode",
             Self::BrakeModeToNumber => "brake_mode_to_number",
+            Self::Clamp => "clamp",
         }
     }
 
@@ -136,6 +138,7 @@ impl NodeKind {
             Self::GearsetToNumber => "Gearset to Number",
             Self::NumberToBrakeMode => "Number to Brake Mode",
             Self::BrakeModeToNumber => "Brake Mode to Number",
+            Self::Clamp => "Clamp",
         }
     }
 
@@ -158,7 +161,8 @@ impl NodeKind {
             | Self::NumberToGearset
             | Self::GearsetToNumber
             | Self::NumberToBrakeMode
-            | Self::BrakeModeToNumber => String::new(),
+            | Self::BrakeModeToNumber
+            | Self::Clamp => String::new(),
         }
     }
 
@@ -166,6 +170,7 @@ impl NodeKind {
         match self {
             Self::DeviceSnapshot { device, .. } => Devices::ALL[*device].snapshot_ports(),
             Self::Add | Self::Subtract | Self::Multiply | Self::Divide => &["a", "b"],
+            Self::Clamp => &["min", "value", "max"],
             Self::Slider => &["min", "max"],
             Self::Display => &["value"],
             Self::Percentage | Self::Gearset | Self::BrakeMode => &[],
@@ -187,6 +192,11 @@ impl NodeKind {
             Self::Add | Self::Subtract | Self::Multiply | Self::Divide => {
                 &["First operand.", "Second operand."]
             }
+            Self::Clamp => &[
+                "Minimum clamp value",
+                "Value to be clamped",
+                "Maximum clamp value",
+            ],
             Self::Slider => &["Minimum slider value.", "Maximum slider value."],
             Self::Display => &["Numeric value shown on the display."],
             Self::NumberToPercentage => {
@@ -214,6 +224,7 @@ impl NodeKind {
             Self::Add | Self::Subtract | Self::Multiply | Self::Divide => {
                 &[PortType::Number, PortType::Number]
             }
+            Self::Clamp => &[PortType::Number, PortType::Number, PortType::Number],
             Self::Slider => &[PortType::Number, PortType::Number],
             Self::Display => &[PortType::Number],
             Self::Percentage | Self::Gearset | Self::BrakeMode => &[],
@@ -236,7 +247,7 @@ impl NodeKind {
             Self::DeviceCommand { device, .. } => Devices::ALL[*device].command_ports(),
             Self::Number { .. } => &["value"],
             Self::Percentage | Self::Gearset | Self::BrakeMode => &["value"],
-            Self::Add | Self::Subtract | Self::Multiply | Self::Divide => &["result"],
+            Self::Add | Self::Subtract | Self::Multiply | Self::Divide | Self::Clamp => &["result"],
             Self::Slider => &["value"],
             Self::NumberToPercentage
             | Self::PercentageToNumber
@@ -259,6 +270,7 @@ impl NodeKind {
             Self::Subtract => &["First input minus second input."],
             Self::Multiply => &["Product of the inputs."],
             Self::Divide => &["First input divided by second input."],
+            Self::Clamp => &["Clamped value."],
             Self::Slider => &["Current slider value, clamped to the minimum and maximum inputs."],
             Self::NumberToPercentage => {
                 &["Same numeric value with Percentage type; no scaling is applied."]
@@ -281,9 +293,12 @@ impl NodeKind {
     fn output_port_types(&self) -> &'static [PortType] {
         match self {
             Self::DeviceCommand { device, .. } => Devices::ALL[*device].command_port_types(),
-            Self::Number { .. } | Self::Add | Self::Subtract | Self::Multiply | Self::Divide => {
-                &[PortType::Number]
-            }
+            Self::Number { .. }
+            | Self::Add
+            | Self::Subtract
+            | Self::Multiply
+            | Self::Divide
+            | Self::Clamp => &[PortType::Number],
             Self::Slider => &[PortType::Number],
             Self::Percentage => &[PortType::Percentage],
             Self::Gearset => &[PortType::MotorGearset],
