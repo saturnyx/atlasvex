@@ -210,5 +210,4 @@ jobs:
             - **Linux**: `Atlasvex-linux-x86_64.AppImage`, `.deb`, `.rpm`
             - **macOS**: `Atlasvex-macos.dmg` (Apple Silicon)
           files: artifacts/*
-          tag_name: latest
           make_latest: true
