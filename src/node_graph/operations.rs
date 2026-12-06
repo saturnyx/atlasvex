@@ -9,17 +9,26 @@ use crate::devices::Devices;
 use super::{EdgeData, NodeData, NodeGraph, NodeKind, device_nodes};
 
 impl NodeGraph {
-    /// Adds a user-created node by kind name ("number", "add", "subtract",
-    /// "multiply", "divide") and returns its id, or None for unknown kinds.
+    /// Adds a user-created node by kind name and returns its id, or None for
+    /// unknown kinds.
     pub fn add_math_node(&mut self, kind: &str, x: f64, y: f64) -> Option<i32> {
         let kind = match kind {
             "number" => NodeKind::Number { value: 0.0 },
+            "percentage" => NodeKind::Percentage,
+            "gearset" => NodeKind::Gearset,
+            "brake_mode" => NodeKind::BrakeMode,
             "add" => NodeKind::Add,
             "subtract" => NodeKind::Subtract,
             "multiply" => NodeKind::Multiply,
             "divide" => NodeKind::Divide,
             "slider" => NodeKind::Slider,
             "display" => NodeKind::Display,
+            "number_to_percentage" => NodeKind::NumberToPercentage,
+            "percentage_to_number" => NodeKind::PercentageToNumber,
+            "number_to_gearset" => NodeKind::NumberToGearset,
+            "gearset_to_number" => NodeKind::GearsetToNumber,
+            "number_to_brake_mode" => NodeKind::NumberToBrakeMode,
+            "brake_mode_to_number" => NodeKind::BrakeModeToNumber,
             _ => return None,
         };
         let id = self.add_node(kind, x, y);
@@ -68,6 +77,69 @@ impl NodeGraph {
         true
     }
 
+    pub fn set_percentage_value(&mut self, id: i32, value: f64) -> bool {
+        if !value.is_finite() {
+            return false;
+        }
+        let Some(node) = self
+            .node_index(id)
+            .and_then(|index| self.graph.node_weight_mut(index))
+        else {
+            return false;
+        };
+        if node.kind != NodeKind::Percentage {
+            return false;
+        }
+        let Some(output) = node.output_values.first_mut() else {
+            return false;
+        };
+        *output = value.clamp(-100.0, 100.0);
+        self.evaluate();
+        true
+    }
+
+    pub fn set_gearset_value(&mut self, id: i32, value: i32) -> bool {
+        if !(0..=2).contains(&value) {
+            return false;
+        }
+        let Some(node) = self
+            .node_index(id)
+            .and_then(|index| self.graph.node_weight_mut(index))
+        else {
+            return false;
+        };
+        if node.kind != NodeKind::Gearset {
+            return false;
+        }
+        let Some(output) = node.output_values.first_mut() else {
+            return false;
+        };
+        *output = f64::from(value);
+        self.evaluate();
+        true
+    }
+
+    pub fn set_brake_mode_value(&mut self, id: i32, value: i32) -> bool {
+        if !(0..=2).contains(&value) {
+            return false;
+        }
+        let Some(node) = self
+            .node_index(id)
+            .and_then(|index| self.graph.node_weight_mut(index))
+        else {
+            return false;
+        };
+        if node.kind != NodeKind::BrakeMode {
+            return false;
+        }
+        let Some(output) = node.output_values.first_mut() else {
+            return false;
+        };
+        *output = f64::from(value);
+        self.evaluate();
+        true
+    }
+
     pub fn set_slider_value(&mut self, id: i32, value: f64) -> bool {
         let Some(node) = self
             .node_index(id)
@@ -112,6 +184,15 @@ impl NodeGraph {
             return false;
         };
         if from_port >= from_node.output_values.len() || to_port >= to_node.input_values.len() {
+            return false;
+        }
+        let (Some(output_type), Some(input_type)) = (
+            from_node.kind.output_port_type(from_port),
+            to_node.kind.input_port_type(to_port),
+        ) else {
+            return false;
+        };
+        if output_type != input_type {
             return false;
         }
         if has_path_connecting(&self.graph, to, from, None) {
@@ -175,6 +256,9 @@ impl NodeGraph {
                 device_nodes::command_values(Devices::ALL[*device])
             }
             NodeKind::Slider => vec![0.5],
+            NodeKind::Percentage => vec![0.0],
+            NodeKind::Gearset => vec![1.0],
+            NodeKind::BrakeMode => vec![0.0],
             _ => Vec::new(),
         };
         let output_count = kind.output_names().len();

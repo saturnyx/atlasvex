@@ -112,6 +112,10 @@ impl NodeGraph {
                 command.pwm as f64,
                 command.target_velocity as f64,
                 command.target_position as f64,
+                command.gearset as u8 as f64,
+                command.voltage_limit as f64,
+                command.current_limit as f64,
+                command.brake_mode as u8 as f64,
             ];
             for (port, value) in values.into_iter().enumerate() {
                 if let Some(slot) = node.output_values.get_mut(port) {
@@ -138,12 +142,17 @@ impl NodeGraph {
                 snapshot.distance as f64,
                 snapshot.confidence as f64,
                 snapshot.object_velocity,
+                snapshot.object_size as f64,
             ],
             DeviceSnapshot::Motor(snapshot) => vec![
                 snapshot.raw_position as f64,
                 snapshot.raw_velocity as f64,
                 snapshot.torque,
                 snapshot.current as f64,
+                snapshot.temperature as f64,
+                snapshot.efficiency,
+                snapshot.power,
+                snapshot.applied_voltage as f64,
             ],
             DeviceSnapshot::Empty | DeviceSnapshot::Generic(_) => Vec::new(),
         }
@@ -157,6 +166,10 @@ impl NodeGraph {
                 command.pwm as f64,
                 command.target_velocity as f64,
                 command.target_position as f64,
+                command.gearset as u8 as f64,
+                command.voltage_limit as f64,
+                command.current_limit as f64,
+                command.brake_mode as u8 as f64,
             ],
             _ => Vec::new(),
         }

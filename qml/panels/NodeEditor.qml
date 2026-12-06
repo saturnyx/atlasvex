@@ -26,6 +26,7 @@ Rectangle {
     property var nodeItems: ({})
     readonly property int nodeWidth: 180
     property var nodesData: []
+    property var portValues: ({})
     // Connection being dragged: { fromNode, fromPort, from, pos }.
     property var pending: null
     readonly property int portRadius: 5
@@ -72,7 +73,7 @@ Rectangle {
     function endConnection(pos) {
         if (!pending)
             return;
-        const target = hoverTarget || findInputPort(pos, pending.fromNode);
+        const target = hoverTarget || findInputPort(pos, pending.fromNode, pending.fromPort);
         const fromNode = pending.fromNode;
         const fromPort = pending.fromPort;
         pending = null;
@@ -82,15 +83,21 @@ Rectangle {
             GraphEngine.connectPorts(fromNode, fromPort, target.node, target.port);
     }
 
-    // Nearest input port within snap distance of pos, excluding the
-    // connection's source node.
-    function findInputPort(pos, excludeNode) {
+    // Nearest type-compatible input port within snap distance of pos.
+    function findInputPort(pos, fromNodeId, fromPortIndex) {
+        const source = nodesData.find(node => node.id === fromNodeId);
+        const sourcePort = source && source.outputs[fromPortIndex];
+        if (!sourcePort)
+            return null;
+
         let best = null;
         let bestDist = 14;
         for (const node of nodesData) {
-            if (node.id === excludeNode)
+            if (node.id === fromNodeId)
                 continue;
             for (let i = 0; i < node.inputs.length; ++i) {
+                if (node.inputs[i].type !== sourcePort.type)
+                    continue;
                 const p = inputPortPos(node.id, i);
                 if (!p)
                     continue;
@@ -122,7 +129,7 @@ Rectangle {
         if (!pending)
             return;
         pending.pos = pos;
-        hoverTarget = findInputPort(pos, pending.fromNode);
+        hoverTarget = findInputPort(pos, pending.fromNode, pending.fromPort);
         edgesCanvas.requestPaint();
     }
     function outputPortPos(nodeId, port) {
@@ -131,10 +138,63 @@ Rectangle {
             return null;
         return Qt.point(item.x + nodeWidth, item.y + item.headerHeight + nodeBodyTop + port * portRowHeight + portRowHeight / 2);
     }
+    function outputPortType(nodeId, port) {
+        const source = nodesData.find(node => node.id === nodeId);
+        const output = source && source.outputs[port];
+        return output ? output.type : null;
+    }
+    function portColor(type) {
+        switch (type) {
+        case "Number":
+            return Theme.typeNumber;
+        case "Percentage":
+            return Theme.typePercentage;
+        case "MotorGearset":
+            return Theme.typeGearset;
+        case "MotorBrakeMode":
+            return Theme.typeBrakeMode;
+        default:
+            return Theme.textMuted;
+        }
+    }
     function reload() {
-        nodesData = JSON.parse(GraphEngine.nodesJson()).nodes;
+        const nodes = JSON.parse(GraphEngine.nodesJson()).nodes;
+        nodesData = nodes;
         edgesData = JSON.parse(GraphEngine.edgesJson()).edges;
+        updatePortValues(nodes);
         edgesCanvas.requestPaint();
+    }
+    function updatePortValues(nodes) {
+        const updated = ({});
+        for (const data of nodes) {
+            const previous = portValues[data.id];
+            const item = nodeItems[data.id];
+            const outputs = item && item.valueControlActive && previous ? previous.outputs : data.outputs.map(port => ({
+                value: port.value,
+                displayValue: port.displayValue
+            }));
+            updated[data.id] = {
+                inputs: data.inputs.map(port => port.value),
+                outputs: outputs
+            };
+        }
+        portValues = updated;
+    }
+    function refreshPortValues() {
+        updatePortValues(JSON.parse(GraphEngine.nodesJson()).nodes);
+    }
+    function inputPortValue(nodeId, port, fallback) {
+        const values = portValues[nodeId];
+        return values && values.inputs[port] !== undefined ? values.inputs[port] : fallback;
+    }
+    function outputPortValue(nodeId, port, fallback) {
+        const values = portValues[nodeId];
+        return values && values.outputs[port] ? values.outputs[port].value : fallback;
+    }
+    function outputPortDisplayValue(nodeId, port, fallback) {
+        const values = portValues[nodeId];
+        const output = values && values.outputs[port];
+        return output && output.displayValue !== undefined ? output.displayValue : fallback;
     }
     function snap(value) {
         return snapEnabled ? Math.round(value / grid) * grid : value;
@@ -165,6 +225,13 @@ Rectangle {
 
     Component.onCompleted: reload()
 
+    Timer {
+        interval: 100
+        repeat: true
+        running: true
+
+        onTriggered: panel.refreshPortValues()
+    }
     Connections {
         function onGraphChanged() {
             panel.reload();
@@ -190,12 +257,27 @@ Rectangle {
 
             PopupMenu {
                 isSubmenu: true
-                title: qsTr("Math")
+                title: qsTr("Values")
 
                 Action {
                     text: qsTr("Number")
 
                     onTriggered: panel.addNodeAt("number")
+                }
+                Action {
+                    text: qsTr("Percentage")
+
+                    onTriggered: panel.addNodeAt("percentage")
+                }
+                Action {
+                    text: qsTr("Gearset")
+
+                    onTriggered: panel.addNodeAt("gearset")
+                }
+                Action {
+                    text: qsTr("Brake Mode")
+
+                    onTriggered: panel.addNodeAt("brake_mode")
                 }
             }
             PopupMenu {
@@ -221,6 +303,41 @@ Rectangle {
                     text: qsTr("Divide")
 
                     onTriggered: panel.addNodeAt("divide")
+                }
+            }
+            PopupMenu {
+                isSubmenu: true
+                title: qsTr("Convert")
+
+                Action {
+                    text: qsTr("Number to Percentage")
+
+                    onTriggered: panel.addNodeAt("number_to_percentage")
+                }
+                Action {
+                    text: qsTr("Percentage to Number")
+
+                    onTriggered: panel.addNodeAt("percentage_to_number")
+                }
+                Action {
+                    text: qsTr("Number to Gearset")
+
+                    onTriggered: panel.addNodeAt("number_to_gearset")
+                }
+                Action {
+                    text: qsTr("Gearset to Number")
+
+                    onTriggered: panel.addNodeAt("gearset_to_number")
+                }
+                Action {
+                    text: qsTr("Number to Brake Mode")
+
+                    onTriggered: panel.addNodeAt("number_to_brake_mode")
+                }
+                Action {
+                    text: qsTr("Brake Mode to Number")
+
+                    onTriggered: panel.addNodeAt("brake_mode_to_number")
                 }
             }
             PopupMenu {
@@ -289,23 +406,25 @@ Rectangle {
                     ctx.clearRect(0, 0, width, height);
                     ctx.lineWidth = 2;
                     ctx.lineCap = "round";
-                    ctx.strokeStyle = Theme.textMuted;
                     for (const edge of panel.edgesData) {
                         const a = panel.outputPortPos(edge.from, edge.fromPort);
                         const b = panel.inputPortPos(edge.to, edge.toPort);
-                        if (a && b)
+                        const type = panel.outputPortType(edge.from, edge.fromPort);
+                        if (a && b && type) {
+                            ctx.strokeStyle = panel.portColor(type);
                             panel.drawEdge(ctx, a, b);
+                        }
                     }
                     if (panel.pending) {
-                        // While a valid input port is in range, the line
-                        // snaps to it and lights up.
+                        // While a type-compatible input port is in range, the line
+                        // snaps to it.
                         const target = panel.hoverTarget && panel.inputPortPos(panel.hoverTarget.node, panel.hoverTarget.port);
+                        const type = panel.outputPortType(panel.pending.fromNode, panel.pending.fromPort);
+                        ctx.strokeStyle = type ? panel.portColor(type) : Theme.textMuted;
                         if (target) {
-                            ctx.strokeStyle = Theme.text;
                             panel.drawEdge(ctx, panel.pending.from, target);
                         } else {
                             ctx.setLineDash([4, 4]);
-                            ctx.strokeStyle = Theme.textMuted;
                             panel.drawEdge(ctx, panel.pending.from, panel.pending.pos);
                             ctx.setLineDash([]);
                         }

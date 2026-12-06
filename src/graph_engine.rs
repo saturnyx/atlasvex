@@ -26,9 +26,8 @@ impl GraphEngine {
         }
     }
 
-    /// Adds a user-created node ("number", "add", "subtract", "multiply",
-    /// "divide") at the given content position. Returns the new node id or
-    /// -1 for unknown kinds.
+    /// Adds a user-created node at the given content position. Returns the
+    /// new node id or -1 for unknown kinds.
     #[qslot]
     fn add_node(&mut self, kind: String, x: f64, y: f64) -> i32 {
         let added = lock_graph().add_math_node(&kind, x, y);
@@ -72,6 +71,30 @@ impl GraphEngine {
         }
     }
 
+    #[qslot]
+    fn set_percentage_value(&mut self, id: i32, value: f64) {
+        let changed = lock_graph().set_percentage_value(id, value);
+        if changed {
+            self.graph_changed();
+        }
+    }
+
+    #[qslot]
+    fn set_gearset_value(&mut self, id: i32, value: i32) {
+        let changed = lock_graph().set_gearset_value(id, value);
+        if changed {
+            self.graph_changed();
+        }
+    }
+
+    #[qslot]
+    fn set_brake_mode_value(&mut self, id: i32, value: i32) {
+        let changed = lock_graph().set_brake_mode_value(id, value);
+        if changed {
+            self.graph_changed();
+        }
+    }
+
     /// Connects an output port to an input port. Returns false for invalid
     /// or cycle-creating connections.
     #[qslot]
@@ -98,8 +121,7 @@ impl GraphEngine {
         }
     }
 
-    /// All nodes as JSON: {id, kind, title, subtitle, x, y, inputs, outputs},
-    /// where each port is {name, value}.
+    /// All nodes as JSON, including typed input and output port metadata.
     #[qslot]
     fn nodes_json(&self) -> String {
         lock_graph().nodes_json()

@@ -19,6 +19,10 @@ Rectangle {
     required property var nodeData
     readonly property int nodeWidth: displayNode ? 320 : editor.nodeWidth
     readonly property bool numberNode: nodeData.kind === "number"
+    readonly property bool percentageNode: nodeData.kind === "percentage"
+    readonly property bool gearsetNode: nodeData.kind === "gearset"
+    readonly property bool brakeModeNode: nodeData.kind === "brake_mode"
+    readonly property bool valueControlActive: (node.sliderNode && sliderControl.pressed) || (node.percentageNode && percentageControl.pressed)
     readonly property bool sliderNode: nodeData.kind === "slider"
 
     function portY(index) {
@@ -138,25 +142,85 @@ Rectangle {
             }
         }
     }
+    Dropdown {
+        id: gearsetPicker
+
+        currentIndex: node.nodeData.outputs.length > 0 ? node.nodeData.outputs[0].value : 1
+        model: ["36:1", "18:1", "6:1"]
+        visible: node.gearsetNode
+        width: node.width - 42
+        x: 10
+        y: node.portY(0) - height / 2
+
+        onActivated: index => GraphEngine.setGearsetValue(node.nodeData.id, index)
+    }
+    Dropdown {
+        id: brakeModePicker
+
+        currentIndex: node.nodeData.outputs.length > 0 ? node.nodeData.outputs[0].value : 0
+        model: ["Coast", "Brake", "Hold"]
+        visible: node.brakeModeNode
+        width: node.width - 42
+        x: 10
+        y: node.portY(0) - height / 2
+
+        onActivated: index => GraphEngine.setBrakeModeValue(node.nodeData.id, index)
+    }
     ThemeSlider {
-        id: sliderControl
+        id: percentageControl
 
         property bool changedWhilePressed: false
 
-        from: node.nodeData.inputs.length > 0 ? node.nodeData.inputs[0].value : 0
+        from: -100
         height: node.editor.portRowHeight
-        to: node.nodeData.inputs.length > 1 ? node.nodeData.inputs[1].value : 1
-        value: node.nodeData.outputs.length > 0 ? node.nodeData.outputs[0].value : 0.5
-        visible: node.sliderNode
-        width: node.width - 24
+        to: 100
+        value: node.nodeData.outputs.length > 0 ? node.nodeData.outputs[0].value : 0
+        visible: node.percentageNode
+        width: node.width - 78
         x: 12
-        y: node.portY(2) - height / 2
+        y: node.portY(0) - height / 2
 
         onMoved: changedWhilePressed = true
         onPressedChanged: {
             if (!pressed && changedWhilePressed) {
                 changedWhilePressed = false;
-                GraphEngine.setSliderValue(node.nodeData.id, value);
+                GraphEngine.setPercentageValue(node.nodeData.id, value);
+            }
+        }
+    }
+    Label {
+        anchors.left: percentageControl.right
+        anchors.leftMargin: 8
+        anchors.verticalCenter: percentageControl.verticalCenter
+        color: Theme.textMuted
+        font.pixelSize: 10
+        text: node.editor.fmt(percentageControl.value) + "%"
+        visible: node.percentageNode
+    }
+    ThemeSlider {
+        id: sliderControl
+
+        property bool changedWhilePressed: false
+        property real draftValue: node.editor.outputPortValue(node.nodeData.id, 0, 0.5)
+
+        from: node.nodeData.inputs.length > 0 ? node.editor.inputPortValue(node.nodeData.id, 0, node.nodeData.inputs[0].value) : 0
+        height: node.editor.portRowHeight
+        to: node.nodeData.inputs.length > 1 ? node.editor.inputPortValue(node.nodeData.id, 1, node.nodeData.inputs[1].value) : 1
+        value: changedWhilePressed ? draftValue : node.nodeData.outputs.length > 0 ? node.editor.outputPortValue(node.nodeData.id, 0, node.nodeData.outputs[0].value) : 0.5
+        visible: node.sliderNode
+        width: node.width - 24
+        x: 12
+        y: node.portY(2) - height / 2
+
+        onMoved: {
+            draftValue = value;
+            changedWhilePressed = true;
+        }
+        onPressedChanged: {
+            if (!pressed && changedWhilePressed) {
+                const nextValue = draftValue;
+                changedWhilePressed = false;
+                GraphEngine.setSliderValue(node.nodeData.id, nextValue);
             }
         }
     }
@@ -164,9 +228,9 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         color: Theme.text
         elide: Text.ElideRight
-        font.pixelSize: 48
+        font.pixelSize: 64
         horizontalAlignment: Text.AlignHCenter
-        text: node.nodeData.inputs.length > 0 ? node.editor.fmt(node.nodeData.inputs[0].value) : ""
+        text: node.nodeData.inputs.length > 0 ? node.editor.fmt(node.editor.inputPortValue(node.nodeData.id, 0, node.nodeData.inputs[0].value)) : ""
         visible: node.displayNode
         width: node.width - 32
         y: node.headerHeight + (node.height - node.headerHeight - height) / 2
@@ -201,9 +265,9 @@ Rectangle {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            border.color: input.dropTarget || input.connected ? Theme.text : Theme.textMuted
+            border.color: input.dropTarget ? Theme.text : node.editor.portColor(input.modelData.type)
             border.width: input.dropTarget ? 2 : 1
-            color: input.dropTarget ? Theme.text : input.connected ? Theme.textMuted : Theme.bg
+            color: input.dropTarget ? Theme.text : input.connected ? node.editor.portColor(input.modelData.type) : Theme.bg
             height: 10
             width: 10
             x: -5
@@ -214,7 +278,16 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.textMuted
             font.pixelSize: 10
-            text: input.connected ? input.modelData.name + " = " + node.editor.fmt(input.modelData.value) : input.modelData.name
+            text: input.connected ? input.modelData.name + " = " + node.editor.fmt(node.editor.inputPortValue(node.nodeData.id, input.index, input.modelData.value)) : input.modelData.name
+        }
+        Item {
+            height: parent.height
+            width: node.width - 10
+            x: -10
+
+            HoverHandler {
+                id: inputTooltipHover
+            }
         }
         MouseArea {
             acceptedButtons: Qt.RightButton
@@ -223,6 +296,11 @@ Rectangle {
             height: 20
             width: 20
             x: -10
+
+            ToolTip.delay: 600
+            ToolTip.text: input.modelData.description + "\nType: " + input.modelData.type
+            ToolTip.timeout: 5000
+            ToolTip.visible: inputTooltipHover.hovered
 
             onClicked: GraphEngine.disconnectInput(node.nodeData.id, input.index)
         }
@@ -236,6 +314,16 @@ Rectangle {
         required property int index
         required property var modelData
 
+        function displayedValue() {
+            const liveDisplay = node.editor.outputPortDisplayValue(node.nodeData.id, index, modelData.displayValue);
+            if (liveDisplay !== undefined)
+                return liveDisplay;
+            if (node.sliderNode && index === 0)
+                return node.editor.fmt(sliderControl.value);
+            const fallback = modelData.value;
+            return node.editor.fmt(node.editor.outputPortValue(node.nodeData.id, index, fallback));
+        }
+
         height: node.editor.portRowHeight
         width: node.width
         y: node.portY(index) - height / 2
@@ -246,12 +334,21 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.textMuted
             font.pixelSize: 10
-            text: output.modelData.name + " = " + node.editor.fmt(node.sliderNode && output.index === 0 ? sliderControl.value : output.modelData.value)
-            visible: !node.numberNode
+            text: output.modelData.name + " = " + output.displayedValue()
+            visible: !node.numberNode && !node.percentageNode && !node.gearsetNode && !node.brakeModeNode
+        }
+        Item {
+            height: parent.height
+            width: node.width * 2 / 3 + 10
+            x: node.width / 3
+
+            HoverHandler {
+                id: outputTooltipHover
+            }
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            color: Theme.text
+            color: node.editor.portColor(output.modelData.type)
             height: 10
             width: 10
             x: node.width - 5
@@ -262,6 +359,11 @@ Rectangle {
             height: 20
             width: 20
             x: node.width - 10
+
+            ToolTip.delay: 600
+            ToolTip.text: output.modelData.description + "\nType: " + output.modelData.type
+            ToolTip.timeout: 5000
+            ToolTip.visible: outputTooltipHover.hovered
 
             onPositionChanged: mouse => node.editor.moveConnection(mapToItem(node.editor.canvas, mouse.x, mouse.y))
             onPressed: node.editor.startConnection(node.nodeData.id, output.index)

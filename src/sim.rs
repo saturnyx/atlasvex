@@ -43,10 +43,15 @@ fn snapshot_from_values(device: Devices, values: &[f64]) -> DeviceSnapshot {
             confidence: value(1) as u32,
             distance: value(0) as u32,
             object_velocity: value(2),
+            object_size: value(3) as i32,
             ..Default::default()
         }),
         Devices::Motor => DeviceSnapshot::Motor(MotorSnapshot {
             current: value(3) as i32,
+            temperature: value(4) as i32,
+            efficiency: value(5),
+            power: value(6),
+            applied_voltage: value(7) as i32,
             raw_position: value(0) as i32,
             raw_velocity: value(1) as i32,
             torque: value(2),
@@ -98,12 +103,44 @@ pub fn run() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::command_recently_received;
+    use super::{command_recently_received, snapshot_from_values};
+    use crate::devices::Devices;
+    use roboscope_ipc::snapshot::DeviceSnapshot;
 
     #[test]
     fn ipc_status_requires_recent_command_data() {
         assert!(!command_recently_received(0, 10));
         assert!(command_recently_received(10, 3_010));
         assert!(!command_recently_received(10, 3_011));
+    }
+
+    #[test]
+    fn motor_snapshot_maps_all_exposed_readings() {
+        let snapshot = snapshot_from_values(
+            Devices::Motor,
+            &[12.0, 34.0, 5.5, 600.0, 40.0, 85.0, 120.5, 11_000.0],
+        );
+        let DeviceSnapshot::Motor(snapshot) = snapshot else {
+            panic!("expected motor snapshot");
+        };
+
+        assert_eq!(snapshot.raw_position, 12);
+        assert_eq!(snapshot.raw_velocity, 34);
+        assert_eq!(snapshot.torque, 5.5);
+        assert_eq!(snapshot.current, 600);
+        assert_eq!(snapshot.temperature, 40);
+        assert_eq!(snapshot.efficiency, 85.0);
+        assert_eq!(snapshot.power, 120.5);
+        assert_eq!(snapshot.applied_voltage, 11_000);
+    }
+
+    #[test]
+    fn distance_snapshot_maps_object_size() {
+        let snapshot = snapshot_from_values(Devices::DistanceSensor, &[100.0, 50.0, 1.5, 75.0]);
+        let DeviceSnapshot::Distance(snapshot) = snapshot else {
+            panic!("expected distance snapshot");
+        };
+
+        assert_eq!(snapshot.object_size, 75);
     }
 }
