@@ -49,6 +49,17 @@ Pre-built binaries can be found in the repository's [releases page](https://gith
 You may have created a cycle. When nodes are attempted to connect with each other in such a way that the data flow forms a circle, the app will prevent you from linking the last node.
 </details>
 
+<details>
+<summary>How do I save or open a simulator setup?</summary>
+
+Use `File/Save As` to save the configured ports, node graph, values, and links to an `.atlas` file. Use `File/Open` to load it later, or pass the file path when launching Atlasvex:
+
+```shell
+atlasvex path/to/setup.atlas
+```
+
+</details>
+
 ## Developer
 
 <details>

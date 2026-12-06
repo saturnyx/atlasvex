@@ -1,11 +1,16 @@
 import QtQuick
 import QtQuick.Controls
+import atlasvex
 
 Item {
     id: view
 
     property int currentIndex: 1
     property real pagePosition: currentIndex
+
+    function restorePorts(ports) {
+        brainPanel.restorePorts(ports);
+    }
 
     anchors.fill: parent
     clip: true
@@ -30,6 +35,8 @@ Item {
             width: view.width
         }
         BrainPanel {
+            id: brainPanel
+
             height: view.height
             width: view.width
         }

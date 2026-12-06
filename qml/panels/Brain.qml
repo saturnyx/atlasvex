@@ -12,6 +12,7 @@ Rectangle {
     // Recomputed on model changes; bindings cannot track ListModel reads,
     // so this is updated imperatively via the Connections below.
     property var checkedEntries: []
+    property bool suppressPortSync: false
 
     // Dropdown options for the device selection.
     readonly property var deviceNames: SimEngine.deviceNames()
@@ -26,6 +27,37 @@ Rectangle {
     function setPortDevice(port, index) {
         portDevices[port] = index;
         syncSimEngine();
+    }
+    function restorePorts(ports) {
+        suppressPortSync = true;
+        for (let i = 0; i < flippedPins.count; ++i)
+            flippedPins.setProperty(i, "checked", false);
+        for (let i = 0; i < uprightPins.count; ++i)
+            uprightPins.setProperty(i, "checked", false);
+        portDevices = ({});
+
+        for (const entry of ports) {
+            const number = Number(entry.number);
+            const device = Number(entry.device);
+            if (!Number.isInteger(number) || !Number.isInteger(device) || device < 0 || device >= deviceNames.length)
+                continue;
+            let model;
+            let index;
+            if (number >= 1 && number <= flippedPins.count) {
+                model = flippedPins;
+                index = number - 1;
+            } else if (number >= 11 && number <= 10 + uprightPins.count) {
+                model = uprightPins;
+                index = number - 11;
+            } else {
+                continue;
+            }
+            model.setProperty(index, "checked", true);
+            portDevices[number] = device;
+        }
+
+        suppressPortSync = false;
+        updateCheckedEntries();
     }
 
     // Publishes the full port-to-device mapping to the sim and graph engines
@@ -61,12 +93,13 @@ Rectangle {
                 });
         }
         checkedEntries = entries;
-        syncSimEngine();
+        if (!suppressPortSync)
+            syncSimEngine();
     }
 
     color: Theme.bg
 
-    Component.onCompleted: updateCheckedEntries()
+    Component.onCompleted: restorePorts(JSON.parse(SimEngine.portConfigurationJson()).ports)
 
     Connections {
         function onDataChanged() {

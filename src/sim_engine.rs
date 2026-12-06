@@ -26,6 +26,22 @@ impl SimEngine {
     }
 
     #[qslot]
+    fn port_configuration_json(&self) -> String {
+        let config = PORT_DEVICES.lock().unwrap_or_else(PoisonError::into_inner);
+        let ports = config
+            .iter()
+            .enumerate()
+            .filter_map(|(slot, device)| {
+                let device = device.as_ref()?;
+                let index = Devices::ALL.iter().position(|known| known == device)?;
+                Some(format!("{{\"number\":{},\"device\":{index}}}", slot + 1))
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        format!("{{\"ports\":[{ports}]}}")
+    }
+
+    #[qslot]
     fn set_ports(&mut self, ports: Vec<i32>, devices: Vec<i32>) {
         let mut config = PORT_DEVICES.lock().unwrap_or_else(PoisonError::into_inner);
         *config = [const { None }; SMART_DEVICES_COUNT];
@@ -47,4 +63,29 @@ impl SimEngine {
             config[slot] = Some(*device);
         }
     }
+}
+
+pub(crate) fn set_port_configuration(ports: &[crate::document::SavedPort]) {
+    let mut config = PORT_DEVICES.lock().unwrap_or_else(PoisonError::into_inner);
+    *config = [const { None }; SMART_DEVICES_COUNT];
+    for port in ports {
+        let slot = (port.number - 1) as usize;
+        config[slot] = Some(Devices::ALL[port.device as usize]);
+    }
+}
+
+pub(crate) fn port_configuration() -> Vec<crate::document::SavedPort> {
+    let config = PORT_DEVICES.lock().unwrap_or_else(PoisonError::into_inner);
+    config
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, device)| {
+            let device = device.as_ref()?;
+            let index = Devices::ALL.iter().position(|known| known == device)?;
+            Some(crate::document::SavedPort {
+                number: slot as i32 + 1,
+                device: index as i32,
+            })
+        })
+        .collect()
 }

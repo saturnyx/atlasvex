@@ -7,6 +7,8 @@ Rectangle {
     property int currentIndex: -1
 
     signal aboutRequested
+    signal fileOpenRequested
+    signal fileSaveAsRequested
     signal pageSelected(int index)
     signal readmeRequested
 
@@ -86,6 +88,37 @@ Rectangle {
 //         onClicked: bar.pageSelected(2)
 //     }
     TextButton {
+        id: fileButton
+
+        ToolTip.delay: 600
+        ToolTip.text: "File Menu"
+        ToolTip.timeout: 3000
+        ToolTip.visible: hovered
+        anchors.bottom: parent.bottom
+        anchors.left: title.right
+        anchors.leftMargin: 12
+        anchors.top: parent.top
+        text: qsTr("File")
+
+        onClicked: fileMenu.open()
+    }
+    PopupMenu {
+        id: fileMenu
+
+        anchorItem: fileButton
+
+        Action {
+            text: qsTr("Save As…")
+
+            onTriggered: bar.fileSaveAsRequested()
+        }
+        Action {
+            text: qsTr("Open…")
+
+            onTriggered: bar.fileOpenRequested()
+        }
+    }
+    TextButton {
         id: optionsButton
 
         ToolTip.delay: 600
@@ -93,8 +126,7 @@ Rectangle {
         ToolTip.timeout: 3000
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: title.right
-        anchors.leftMargin: 12
+        anchors.left: fileButton.right
         anchors.top: parent.top
         text: qsTr("Options")
 

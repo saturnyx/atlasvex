@@ -1,8 +1,15 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
+import atlasvex
 
 ApplicationWindow {
     id: root
+
+    function showFileError(error) {
+        fileError.text = error;
+        fileError.open();
+    }
 
     color: Theme.bg
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -21,6 +28,18 @@ ApplicationWindow {
         currentIndex: view.currentIndex
 
         onAboutRequested: aboutDialog.open()
+        onFileOpenRequested: {
+            const error = GraphEngine.openDocument();
+            if (!error)
+                view.restorePorts(JSON.parse(SimEngine.portConfigurationJson()).ports);
+            else
+                root.showFileError(error);
+        }
+        onFileSaveAsRequested: {
+            const error = GraphEngine.saveDocument();
+            if (error)
+                root.showFileError(error);
+        }
         onPageSelected: index => view.currentIndex = index
         onReadmeRequested: readmeDialog.open()
     }
@@ -58,5 +77,11 @@ ApplicationWindow {
     }
     ReadmeDialog {
         id: readmeDialog
+    }
+    MessageDialog {
+        id: fileError
+
+        buttons: MessageDialog.Ok
+        title: qsTr("File Error")
     }
 }

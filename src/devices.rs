@@ -5,7 +5,7 @@ use roboscope_ipc::{
 
 use crate::node_graph::PortType;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Devices {
     DistanceSensor,
     Motor,

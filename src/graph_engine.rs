@@ -1,8 +1,26 @@
 //! QML bridge exposing the node graph to the UI.
 
+use std::{fs, path::Path};
+
 use qtbridge::qobject;
 
-use crate::node_graph::lock_graph;
+use crate::{
+    document::AtlasDocument,
+    node_graph::{NodeGraph, lock_graph},
+    sim_engine,
+};
+
+pub(crate) fn load_document(path: &Path) -> Result<(), String> {
+    let contents = fs::read_to_string(path)
+        .map_err(|error| format!("could not read {}: {error}", path.display()))?;
+    let document: AtlasDocument =
+        serde_json::from_str(&contents).map_err(|error| format!("invalid .atlas file: {error}"))?;
+    let graph = NodeGraph::from_atlas_document(&document)?;
+
+    sim_engine::set_port_configuration(&document.ports);
+    *lock_graph() = graph;
+    Ok(())
+}
 
 #[derive(Default)]
 pub struct GraphEngine;
@@ -131,6 +149,60 @@ impl GraphEngine {
     #[qslot]
     fn edges_json(&self) -> String {
         lock_graph().edges_json()
+    }
+
+    /// Writes the current graph and configured device ports to an .atlas file.
+    /// An empty return value indicates success or cancellation; otherwise it
+    /// contains the error.
+    #[qslot]
+    fn save_document(&self) -> String {
+        let Some(path) = rfd::FileDialog::new()
+            .set_title("Save Atlas File")
+            .add_filter("Atlas files", &["atlas"])
+            .set_file_name("untitled.atlas")
+            .save_file()
+        else {
+            return String::new();
+        };
+        let path = if path
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("atlas"))
+        {
+            path
+        } else {
+            path.with_extension("atlas")
+        };
+        let document = lock_graph().to_atlas_document(sim_engine::port_configuration());
+        match serde_json::to_string_pretty(&document)
+            .map_err(|error| format!("could not serialize .atlas state: {error}"))
+            .and_then(|contents| {
+                fs::write(&path, contents)
+                    .map_err(|error| format!("could not save {}: {error}", path.display()))
+            }) {
+            Ok(()) => String::new(),
+            Err(error) => error,
+        }
+    }
+
+    /// Loads a document and replaces the current graph and device configuration.
+    /// An empty return value indicates success or cancellation; otherwise it
+    /// contains the error.
+    #[qslot]
+    fn open_document(&mut self) -> String {
+        let Some(path) = rfd::FileDialog::new()
+            .set_title("Open Atlas File")
+            .add_filter("Atlas files", &["atlas"])
+            .pick_file()
+        else {
+            return String::new();
+        };
+        match load_document(Path::new(&path)) {
+            Ok(()) => {
+                self.graph_changed();
+                String::new()
+            }
+            Err(error) => error,
+        }
     }
 }
 

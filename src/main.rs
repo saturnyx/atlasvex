@@ -1,6 +1,7 @@
 mod app_info;
 mod devices;
 mod display;
+mod document;
 mod graph_engine;
 mod node_graph;
 mod readme;
@@ -8,10 +9,21 @@ mod sim;
 mod sim_engine;
 
 use qtbridge::QApp;
+use std::path::Path;
 
 use crate::sim_engine::SimEngine;
 
 fn main() -> std::io::Result<()> {
+    if let Some(path) = std::env::args_os().skip(1).find(|argument| {
+        Path::new(argument)
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("atlas"))
+    }) {
+        if let Err(error) = graph_engine::load_document(Path::new(&path)) {
+            eprintln!("could not open {}: {error}", Path::new(&path).display());
+        }
+    }
+
     // The QML files are embedded in the binary as a Qt resource (see
     // qml/qml.qrc and build.rs). The qmldir ships alongside them, so the
     // Theme singleton and sibling components resolve from the resource
