@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Atlasvex
+GenericName=VEX Robot Simulator
+Comment=VEX robot simulator and node editor
+Exec=atlasvex
+Icon=atlasvex
+Terminal=false
+Categories=Development;Robotics;

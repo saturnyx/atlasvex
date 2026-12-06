@@ -1,0 +1,214 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (exe + installer)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cargo.toml depends on roboscope-ipc via the path ../anchor/ipc.
+      - name: Clone roboscope-ipc dependency
+        shell: bash
+        run: git clone --depth 1 https://github.com/saturnyx/anchor.git "$GITHUB_WORKSPACE/../anchor"
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          cache: true
+
+      - name: Build (release)
+        run: cargo build --release
+
+      - name: Package portable build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows-dist | Out-Null
+          Copy-Item target/release/atlasvex.exe windows-dist/
+          windeployqt --release --compiler-runtime --no-translations --qmldir qml windows-dist/atlasvex.exe
+          Compress-Archive -Path windows-dist/* -DestinationPath Atlasvex-windows-x64.zip -Force
+
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' |
+            ForEach-Object { $_.Matches[0].Groups[1].Value } | Select-Object -First 1)
+          makensis -DVERSION=$version packaging/windows/installer.nsi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Atlasvex-windows-x64.zip
+            Atlasvex-windows-x64-setup.exe
+
+  linux:
+    name: Linux (deb, rpm, AppImage)
+    runs-on: ubuntu-22.04
+    # Lets the AppImage tools run on the runner without FUSE.
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cargo.toml depends on roboscope-ipc via the path ../anchor/ipc.
+      - name: Clone roboscope-ipc dependency
+        run: git clone --depth 1 https://github.com/saturnyx/anchor.git "$GITHUB_WORKSPACE/../anchor"
+
+      - name: Install build and packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libfontconfig1-dev libxkbcommon-dev ruby
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'linux'
+          target: 'desktop'
+          arch: 'linux_gcc_64'
+          cache: true
+
+      - name: Build (release)
+        run: cargo build --release
+
+      - name: Assemble AppDir
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p AppDir/usr/bin \
+                   AppDir/usr/share/applications \
+                   AppDir/usr/share/icons/hicolor/scalable/apps
+          cp target/release/atlasvex AppDir/usr/bin/
+          cp packaging/linux/atlasvex.desktop AppDir/usr/share/applications/
+          cp assets/icons/atlasvex.svg AppDir/usr/share/icons/hicolor/scalable/apps/
+
+      - name: Deploy Qt libraries and build AppImage
+        run: |
+          curl -fsSL -o linuxdeploy.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fsSL -o linuxdeploy-plugin-qt.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy.AppImage linuxdeploy-plugin-qt.AppImage
+          export QML_SOURCES_PATHS="$GITHUB_WORKSPACE/qml"
+          export LINUXDEPLOY_OUTPUT_VERSION="$VERSION"
+          ./linuxdeploy.AppImage --appdir AppDir --plugin qt --output appimage
+          find . -maxdepth 1 -name '*.AppImage' ! -name 'linuxdeploy*' \
+            -exec mv {} Atlasvex-linux-x86_64.AppImage \;
+
+      - name: Build deb and rpm packages
+        run: |
+          gem install fpm --no-document
+          fpm -s dir -t deb -n atlasvex -v "$VERSION" --license MIT \
+            --url https://github.com/saturnyx/atlasvex \
+            --description "VEX robot simulator and node editor" \
+            -C AppDir usr
+          fpm -s dir -t rpm -n atlasvex -v "$VERSION" --license MIT \
+            --url https://github.com/saturnyx/atlasvex \
+            --description "VEX robot simulator and node editor" \
+            -C AppDir usr
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            Atlasvex-linux-x86_64.AppImage
+            atlasvex_*_amd64.deb
+            atlasvex-*.x86_64.rpm
+
+  macos:
+    name: macOS (dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cargo.toml depends on roboscope-ipc via the path ../anchor/ipc.
+      - name: Clone roboscope-ipc dependency
+        run: git clone --depth 1 https://github.com/saturnyx/anchor.git "$GITHUB_WORKSPACE/../anchor"
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'mac'
+          target: 'desktop'
+          arch: 'clang_64'
+          cache: true
+
+      - name: Build (release)
+        run: cargo build --release
+
+      - name: Package app bundle and dmg
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p Atlasvex.app/Contents/MacOS
+          cp packaging/macos/Info.plist Atlasvex.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" Atlasvex.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" Atlasvex.app/Contents/Info.plist
+          cp target/release/atlasvex Atlasvex.app/Contents/MacOS/
+          macdeployqt Atlasvex.app -qmldir=qml -dmg -codesign=-
+          mv Atlasvex.dmg Atlasvex-macos.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Atlasvex-macos.dmg
+
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    needs: [windows, linux, macos]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      # Rolling release: replace the previous main build every push.
+      - name: Remove previous rolling release
+        run: gh release delete latest --cleanup-tag --yes || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Atlasvex (main)
+          body: |
+            Automated build of `${{ github.sha }}` on main.
+
+            - **Windows**: `Atlasvex-windows-x64-setup.exe` (installer), `Atlasvex-windows-x64.zip` (portable)
+            - **Linux**: `Atlasvex-linux-x86_64.AppImage`, `.deb`, `.rpm`
+            - **macOS**: `Atlasvex-macos.dmg` (Apple Silicon)
+          files: artifacts/*
+          tag_name: latest
+          make_latest: true
