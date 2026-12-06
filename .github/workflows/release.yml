@@ -59,7 +59,7 @@ jobs:
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' |
             ForEach-Object { $_.Matches[0].Groups[1].Value } | Select-Object -First 1)
-          makensis -DVERSION=$version packaging/windows/installer.nsi
+          & "C:\Program Files (x86)\NSIS\makensis.exe" -DVERSION=$version packaging/windows/installer.nsi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -85,6 +85,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgl-dev libfontconfig1-dev libxkbcommon-dev ruby
+
+      # The ubuntu-24.04 runner defaults /usr/bin/ld to the gold linker,
+      # which Rust deprecates; point it back at GNU ld.
+      - name: Use GNU ld instead of the gold linker
+        run: |
+          sudo update-alternatives --install /usr/bin/ld ld /usr/bin/ld.bfd 100
+          sudo update-alternatives --set ld /usr/bin/ld.bfd
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -152,8 +159,11 @@ jobs:
     runs-on: macos-latest
     # Qt 6.10 supports macOS 14+; without this the build defaults to the
     # runner's deployment target (e.g. 26.x) and the dmg would only run there.
+    # Qt's qyieldcpu.h calls __yield() without including <arm_acle.h>, which
+    # newer Apple Clang rejects, so force-include it for every C++ compile.
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
+      CXXFLAGS: -include arm_acle.h
     steps:
       - uses: actions/checkout@v4
 
