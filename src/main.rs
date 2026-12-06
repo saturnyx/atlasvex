@@ -1,3 +1,6 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// IMPORTANT: This line ensures that terminal does not run in windows.
+
 mod app_info;
 mod devices;
 mod display;
