@@ -30,7 +30,7 @@ Rectangle {
         id: title
 
         anchors.left: parent.left
-        anchors.leftMargin: 18
+        anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.text
         font.bold: true
@@ -45,7 +45,7 @@ Rectangle {
         ToolTip.timeout: 3000
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: title.right
+        anchors.right: brain_panel_button.left
         anchors.leftMargin: 12
         anchors.top: parent.top
         checked: bar.currentIndex === 0
@@ -61,28 +61,30 @@ Rectangle {
         ToolTip.timeout: 3000
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.left: node_editor_panel_button.right
+        anchors.right: parent.right
         anchors.top: parent.top
         checked: bar.currentIndex === 1
         icon.source: Qt.resolvedUrl("assets/icons/brain.svg")
 
         onClicked: bar.pageSelected(1)
     }
-    IconButton {
-        id: field_panel_button
 
-        ToolTip.delay: 600
-        ToolTip.text: "Field View"
-        ToolTip.timeout: 3000
-        ToolTip.visible: hovered
-        anchors.bottom: parent.bottom
-        anchors.left: brain_panel_button.right
-        anchors.top: parent.top
-        checked: bar.currentIndex === 2
-        icon.source: Qt.resolvedUrl("assets/icons/field.svg")
-
-        onClicked: bar.pageSelected(2)
-    }
+// TODO: Will later be implemented
+//     IconButton {
+//         id: field_panel_button
+//
+//         ToolTip.delay: 600
+//         ToolTip.text: "Field View"
+//         ToolTip.timeout: 3000
+//         ToolTip.visible: hovered
+//         anchors.bottom: parent.bottom
+//         anchors.left: brain_panel_button.right
+//         anchors.top: parent.top
+//         checked: bar.currentIndex === 2
+//         icon.source: Qt.resolvedUrl("assets/icons/field.svg")
+//
+//         onClicked: bar.pageSelected(2)
+//     }
     TextButton {
         id: optionsButton
 
@@ -91,7 +93,8 @@ Rectangle {
         ToolTip.timeout: 3000
         ToolTip.visible: hovered
         anchors.bottom: parent.bottom
-        anchors.right: parent.right
+        anchors.left: title.right
+        anchors.leftMargin: 12
         anchors.top: parent.top
         text: qsTr("Options")
 
